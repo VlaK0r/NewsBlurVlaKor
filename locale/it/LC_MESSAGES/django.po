@@ -129,6 +129,18 @@ msgstr[0] "%(count)s giorno"
 msgstr[1] "%(count)s giorni"
 
 #, python-format
+msgid "%(count)s hour"
+msgid_plural "%(count)s hours"
+msgstr[0] "%(count)s ora"
+msgstr[1] "%(count)s ore"
+
+#, python-format
+msgid "%(count)s minute"
+msgid_plural "%(count)s minutes"
+msgstr[0] "%(count)s minuto"
+msgstr[1] "%(count)s minuti"
+
+#, python-format
 msgid "%(count)s month"
 msgid_plural "%(count)s months"
 msgstr[0] "%(count)s mese"
@@ -364,11 +376,17 @@ msgstr ""
 msgid "1,024 sites, search, text view, river of news"
 msgstr "1.024 siti, ricerca, vista testo, flusso di notizie"
 
+msgid "10,000 credits a month for natural language classifiers"
+msgstr "10.000 crediti al mese per i classificatori in linguaggio naturale"
+
 msgid "100 feeds"
 msgstr "100 feed"
 
 msgid "100 sources, 3 feeds"
 msgstr "100 fonti, 3 feed"
+
+msgid "100,000 credits a month for natural language classifiers"
+msgstr "100.000 crediti al mese per i classificatori in linguaggio naturale"
 
 msgid "12 sites"
 msgstr "12 siti"
@@ -1048,6 +1066,46 @@ msgstr "Chiedi all'Assistente archivio"
 msgid "Ask the community or try NewsBlur for yourself."
 msgstr "Chiedi alla community o prova NewsBlur."
 
+#, python-format
+msgid ""
+"At the pace they've been running, this month would use about %(credits_text)s credit. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about $%(forecast_overage)s this month. You "
+"can set a monthly limit so it never costs more than you want."
+msgid_plural ""
+"At the pace they've been running, this month would use about %(credits_text)s credits. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about $%(forecast_overage)s this month. You "
+"can set a monthly limit so it never costs more than you want."
+msgstr[0] ""
+"Al ritmo attuale, questo mese useresti circa %(credits_text)s credito. Con la fatturazione a consumo, i "
+"crediti oltre il limite del tuo piano costano 1 centesimo ogni 1.000, per un totale previsto di circa "
+"$%(forecast_overage)s questo mese. Puoi impostare un limite mensile per non spendere mai più di quanto "
+"desideri."
+msgstr[1] ""
+"Al ritmo attuale, questo mese useresti circa %(credits_text)s crediti. Con la fatturazione a consumo, i "
+"crediti oltre il limite del tuo piano costano 1 centesimo ogni 1.000, per un totale previsto di circa "
+"$%(forecast_overage)s questo mese. Puoi impostare un limite mensile per non spendere mai più di quanto "
+"desideri."
+
+#, python-format
+msgid ""
+"At the pace they've been running, this month would use about %(credits_text)s credit. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about <b>$%(forecast_overage)s</b> this "
+"month. You can set a monthly limit so it never costs more than you want."
+msgid_plural ""
+"At the pace they've been running, this month would use about %(credits_text)s credits. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about <b>$%(forecast_overage)s</b> this "
+"month. You can set a monthly limit so it never costs more than you want."
+msgstr[0] ""
+"Al ritmo attuale, questo mese useresti circa %(credits_text)s credito. Con la fatturazione a consumo, i "
+"crediti oltre il limite del tuo piano costano 1 centesimo ogni 1.000, per un totale previsto di circa "
+"<b>$%(forecast_overage)s</b> questo mese. Puoi impostare un limite mensile per non spendere mai più di "
+"quanto desideri."
+msgstr[1] ""
+"Al ritmo attuale, questo mese useresti circa %(credits_text)s crediti. Con la fatturazione a consumo, i "
+"crediti oltre il limite del tuo piano costano 1 centesimo ogni 1.000, per un totale previsto di circa "
+"<b>$%(forecast_overage)s</b> questo mese. Puoi impostare un limite mensile per non spendere mai più di "
+"quanto desideri."
+
 msgid "Authentication uses OAuth 2.0 &mdash; your client will handle the flow automatically."
 msgstr "L’autenticazione usa OAuth 2.0 &mdash; il client gestirà automaticamente il flusso."
 
@@ -1340,6 +1398,10 @@ msgstr "Piano a pagamento più economico"
 msgid "Check the FAQ"
 msgstr "Consulta le FAQ"
 
+#, python-format
+msgid "Checking %(site)s for a feed"
+msgstr "Controllo se %(site)s ha un feed"
+
 msgid "Chief Morale Officer"
 msgstr "Responsabile del morale"
 
@@ -1566,6 +1628,9 @@ msgstr "Impossibile salvare l'articolo: non trovato"
 msgid "Could not unsave story, not found"
 msgstr "Impossibile rimuovere l’articolo dai salvati: non è stato trovato"
 
+msgid "Couldn't reach Stripe to charge what's due. Please try again."
+msgstr "Impossibile contattare Stripe per addebitare l'importo dovuto. Riprova."
+
 msgid "Couldn't reach Stripe. Please try again."
 msgstr "Impossibile raggiungere Stripe. Riprova."
 
@@ -1606,6 +1671,9 @@ msgstr "Per creare applicazioni OAuth è necessario NewsBlur Premium Pro."
 
 msgid "Credit/debit cards via Stripe and PayPal."
 msgstr "Carte di credito/debito tramite Stripe e PayPal."
+
+msgid "Credits"
+msgstr "Crediti"
 
 msgid "Crisp"
 msgstr "Nitida"
@@ -1721,8 +1789,32 @@ msgstr "Predefinito"
 msgid "Delete"
 msgstr "Elimina"
 
+msgid ""
+"Describe what to focus on or hide in plain language, for a story's text or its images. Natural language "
+"classifiers score stories just like the intelligence trainer. A credit is about one story through a text "
+"classifier, and an image classifier uses about 10 credits a story. Usage billing keeps filters running past"
+" your credits at 1 cent per 1,000 credits."
+msgstr ""
+"Descrivi in linguaggio semplice cosa mettere in evidenza o nascondere nel testo o nelle immagini di un "
+"articolo. I classificatori con linguaggio naturale valutano gli articoli proprio come l'addestramento "
+"dell'intelligenza. Un credito equivale circa a un articolo elaborato da un classificatore di testo; un "
+"classificatore di immagini usa circa 10 crediti per articolo. La fatturazione a consumo mantiene attivi i "
+"filtri anche dopo aver esaurito i crediti, al costo di 1 centesimo ogni 1.000 crediti."
+
+msgid "Describe what you'd like to read in a few words."
+msgstr "Descrivi in poche parole cosa vorresti leggere."
+
+msgid "Describing the feeds you want is a Premium Archive feature. Upgrade to search by description."
+msgstr ""
+"Descrivere i feed che vuoi è una funzionalità di Premium Archive. Passa a Premium Archive per cercare per "
+"descrizione."
+
 msgid "Description"
 msgstr "Descrizione"
+
+#, python-format
+msgid "Descriptions are limited to %(limit)d characters"
+msgstr "Le descrizioni sono limitate a %(limit)d caratteri"
 
 msgid "Developer"
 msgstr "Sviluppatore"
@@ -2283,6 +2375,11 @@ msgstr "In evidenza"
 msgid "Focus/hide with color indicators"
 msgstr "Metti in evidenza/nascondi con indicatori colorati"
 
+msgid "Folder moved, but some training rules may still use its old location."
+msgstr ""
+"La cartella è stata spostata, ma alcune regole di addestramento potrebbero ancora usare la posizione "
+"precedente."
+
 msgid "Folder title and photo required"
 msgstr "Sono necessari il titolo e la foto della cartella"
 
@@ -2698,6 +2795,10 @@ msgstr "Fatto!<br>L'email dovrebbe arrivare entro pochi minuti."
 msgid "Graceful iFrame Busting"
 msgstr "Gestione elegante dell'uscita dagli iFrame"
 
+msgctxt "theme"
+msgid "Gray"
+msgstr "Grigio"
+
 #, python-format
 msgid "Great news, %(username)s!"
 msgstr "Ottime notizie, %(username)s!"
@@ -3110,6 +3211,9 @@ msgstr "feed_id non valido"
 msgid "Invalid feed_id."
 msgstr "feed_id non valido."
 
+msgid "Invalid folder path. Please choose the folder again."
+msgstr "Il percorso della cartella non è valido. Seleziona di nuovo la cartella."
+
 msgid "Invalid gift tier."
 msgstr "Livello del regalo non valido."
 
@@ -3191,6 +3295,10 @@ msgstr[1] ""
 "Sono passati %(counter)s mesi dall'ultima volta che hai visitato NewsBlur. Da allora sono cambiate molte "
 "cose. Abbiamo appena lanciato una riprogettazione completa, con articoli condivisi (blurblog) e app native "
 "per iOS e Android. Se ti mancano le vecchie funzionalità di Google Reader, adorerai il nuovo NewsBlur."
+
+#, python-format
+msgid "Judging %(count)s feeds against your description"
+msgstr "Confronto di %(count)s feed con la tua descrizione"
 
 #, python-format
 msgid "Just go to <a href=\"https://%(domain)s/?next=opml\">Manage NewsBlur > Import or upload sites</a>."
@@ -3285,11 +3393,11 @@ msgstr ""
 "tabelle vengono ignorati."
 
 msgid ""
-"Listen is included with Premium Archive ($99/year) and Premium Pro. On other plans you can hear a 30 second"
-" preview of a few stories a day."
+"Listen is included with Premium Archive ($99/year) and Premium Pro. On other plans you can hear the first "
+"60 seconds of any story."
 msgstr ""
-"Ascolta è incluso nei piani Premium Archive ($99/year) e Premium Pro. Con gli altri piani puoi ascoltare "
-"un'anteprima di 30 secondi di alcuni articoli al giorno."
+"Listen è incluso con Premium Archive (99 $/anno) e Premium Pro. Con gli altri piani puoi ascoltare i primi "
+"60 secondi di qualsiasi articolo."
 
 msgid "Listen on the web, iPad, iPhone, and Android"
 msgstr "Ascolta sul web, iPad, iPhone e Android"
@@ -3297,8 +3405,8 @@ msgstr "Ascolta sul web, iPad, iPhone e Android"
 msgid "Listen playing on a MacBook, an iPad, an iPhone, and an Android phone"
 msgstr "Ascolta in riproduzione su un MacBook, un iPad, un iPhone e un telefono Android"
 
-msgid "Listen to 1 hour of stories read aloud a week"
-msgstr "Ascolta 1 ora di articoli letti ad alta voce a settimana"
+msgid "Listen to 1 hour of stories read aloud a month"
+msgstr "Ascolta un'ora al mese di articoli letti ad alta voce"
 
 msgid "Listen to 10 hours of stories read aloud a week"
 msgstr "Ascolta 10 ore di articoli letti ad alta voce a settimana"
@@ -3525,6 +3633,9 @@ msgstr "story_hash mancante"
 msgid "Missing story_hash."
 msgstr "story_hash mancante."
 
+msgid "Missing token."
+msgstr "Token mancante."
+
 msgid "Missing username."
 msgstr "Nome utente mancante."
 
@@ -3621,8 +3732,11 @@ msgstr "App native per iOS e Android"
 msgid "Native on Android"
 msgstr "Nativo su Android"
 
-msgid "Natural language text and image classifiers"
-msgstr "Classificatori di testo e immagini in linguaggio naturale"
+msgid "Natural language classifiers aren't available on this server"
+msgstr "I classificatori di linguaggio naturale non sono disponibili su questo server"
+
+msgid "Natural language text and image classifiers, with 100 credits a month"
+msgstr "Classificatori di testo e immagini in linguaggio naturale, con 100 crediti al mese"
 
 msgid "Navigate everything without touching the mouse"
 msgstr "Naviga ovunque senza toccare il mouse"
@@ -4386,6 +4500,9 @@ msgstr ""
 msgid "Only premium users can share multiple stories per day from the same site."
 msgstr "Solo gli utenti Premium possono condividere più articoli al giorno dallo stesso sito."
 
+msgid "Only staff can see or reset another account's listening."
+msgstr "Solo il personale può vedere o azzerare l'ascolto di un altro account."
+
 msgid "Open NewsBlur to register your application."
 msgstr "Apri NewsBlur per registrare la tua applicazione."
 
@@ -4603,6 +4720,9 @@ msgstr ""
 msgid "Premium Archive - NewsBlur Pricing"
 msgstr "Premium Archive - Prezzi di NewsBlur"
 
+msgid "Premium Archive Extra"
+msgstr "Premium Archive Extra"
+
 msgid "Premium Archive keeps every story from every site you follow, forever. You get everything in Premium, plus:"
 msgstr ""
 "Premium Archive conserva per sempre tutti gli articoli di tutti i siti che segui. Include tutto ciò che "
@@ -4621,8 +4741,8 @@ msgid "Premium Archive subscription"
 msgstr "Abbonamento Premium Archive"
 
 #, python-format
-msgid "Premium Archive unlocks full stories read aloud, up to %(limit)s a week."
-msgstr "Premium Archive sblocca la lettura ad alta voce degli articoli completi, fino a %(limit)s a settimana."
+msgid "Premium Archive unlocks full stories read aloud, up to %(limit)s a month."
+msgstr "Premium Archive sblocca la lettura ad alta voce degli articoli completi, fino a %(limit)s al mese."
 
 msgid "Premium Pro"
 msgstr "Premium Pro"
@@ -4813,6 +4933,9 @@ msgstr "Lettore RSS con addestramento dell'intelligenza"
 msgid "RSS/Atom only"
 msgstr "Solo RSS/Atom"
 
+msgid "Raise or remove the limit"
+msgstr "Aumenta o rimuovi il limite"
+
 msgid "Re-analyzing page"
 msgstr "Nuova analisi della pagina in corso"
 
@@ -4924,6 +5047,9 @@ msgstr "Leggere le notizie è più bello con gli amici. Condividi gli articoli s
 
 msgid "Reading stories across folders with River of News"
 msgstr "Leggere gli articoli di intere cartelle con il Flusso di notizie"
+
+msgid "Reading your description"
+msgstr "Lettura della tua descrizione"
 
 msgid ""
 "Readwise Reader is an all-in-one reading app that combines RSS feeds, read-later articles, PDFs, EPUBs, and"
@@ -5311,6 +5437,12 @@ msgstr "Cerca nel tuo archivio di lettura"
 msgid "Search your entire archive with full-text search"
 msgstr "Cerca nell'intero archivio con la ricerca full-text"
 
+msgid "Searching NewsBlur's feeds"
+msgstr "Ricerca nei feed di NewsBlur"
+
+msgid "Searching the web for feeds NewsBlur hasn't seen"
+msgstr "Ricerca sul web di feed che NewsBlur non ha ancora visto"
+
 msgid "Searching your sites and saved stories"
 msgstr "Ricerca nei tuoi siti e negli articoli salvati"
 
@@ -5589,6 +5721,9 @@ msgstr "Qualcuno sta già usando questo indirizzo email."
 msgid "Someone is already using that username."
 msgstr "Questo nome utente è già in uso."
 
+msgid "Something went wrong while searching. Please try again."
+msgstr "Si è verificato un errore durante la ricerca. Riprova."
+
 msgid "Something went wrong..."
 msgstr "Qualcosa è andato storto..."
 
@@ -5702,6 +5837,11 @@ msgstr ""
 "Gli articoli vengono inviati al momento della pubblicazione con notifiche in tempo reale. Gli utenti Pro "
 "ricevono tutti i feed ogni 5-15 minuti per non perdersi le ultime notizie."
 
+msgid "Stories your classifiers already scored keep their scores, and the rest of your training keeps working."
+msgstr ""
+"Gli articoli a cui i tuoi classificatori hanno già assegnato un punteggio lo manterranno; il resto "
+"dell'addestramento continuerà a funzionare."
+
 msgid "Story"
 msgstr "Articolo"
 
@@ -5812,6 +5952,15 @@ msgstr "Passa in meno di un minuto"
 msgid "Switch to this Credit Card"
 msgstr "Passa a questa carta di credito"
 
+msgid "Switched to Premium"
+msgstr "Passato a Premium"
+
+msgid "Switched to Premium Archive"
+msgstr "Passato a Premium Archive"
+
+msgid "Switched to Premium Archive Extra"
+msgstr "Passato a Premium Archive Extra"
+
 msgctxt "notification email classifier match"
 msgid "Tag"
 msgstr "Tag"
@@ -5884,6 +6033,9 @@ msgstr "Grazie per esserti abbonato a NewsBlur"
 msgid "Thank you for subscribing to NewsBlur Premium Archive"
 msgstr "Grazie per esserti abbonato a NewsBlur Premium Archive"
 
+msgid "Thank you for subscribing to NewsBlur Premium Archive Extra"
+msgstr "Grazie per esserti abbonato a NewsBlur Premium Archive Extra"
+
 msgid "Thank you for subscribing to NewsBlur Premium Pro"
 msgstr "Grazie per esserti abbonato a NewsBlur Premium Pro"
 
@@ -5919,11 +6071,23 @@ msgstr ""
 msgid "Thanks!"
 msgstr "Grazie!"
 
+msgid "That account doesn't exist."
+msgstr "Questo account non esiste."
+
+msgid "That folder has changed. Refresh your feeds and choose it again."
+msgstr "La cartella è cambiata. Aggiorna i tuoi feed e selezionala di nuovo."
+
 msgid "That item isn't playing"
 msgstr "Questo elemento non è in riproduzione"
 
 msgid "That part of the story doesn't exist."
 msgstr "Quella parte dell’articolo non esiste."
+
+msgid "That search is no longer in your history."
+msgstr "Questa ricerca non è più nella cronologia."
+
+msgid "That search is still running. Wait for it to finish first."
+msgstr "La ricerca è ancora in corso. Attendi che finisca."
 
 msgid "That story has been removed from the feed, no need to mark it unread."
 msgstr "Questo articolo è stato rimosso dal feed, non è necessario segnarlo come non letto."
@@ -6076,6 +6240,12 @@ msgstr "Il proprietario di questa applicazione OAuth deve avere un abbonamento P
 msgid "The same as regular feeds. Premium and Pro users get faster update frequencies."
 msgstr "Come per i feed normali. Gli utenti Premium e Pro ricevono aggiornamenti più frequenti."
 
+msgid "The search couldn't reach the services it relies on. Please try again."
+msgstr "La ricerca non è riuscita a raggiungere i servizi necessari. Riprova."
+
+msgid "The search ran out of time, so this is what was found so far."
+msgstr "La ricerca è scaduta. Ecco i risultati trovati finora."
+
 msgid "The shared comment cannot be found."
 msgstr "Impossibile trovare il commento condiviso."
 
@@ -6193,8 +6363,16 @@ msgstr ""
 msgid "This is already an RSS feed. Subscribing directly."
 msgstr "Questo è già un feed RSS. Iscrizione diretta in corso."
 
+msgid "This is taking longer than usual. Your account will be upgraded as soon as your payment is confirmed."
+msgstr ""
+"L'operazione sta richiedendo più tempo del solito. Il tuo account passerà al nuovo piano non appena il "
+"pagamento sarà confermato."
+
 msgid "This payment has been refunded."
 msgstr "Questo pagamento è stato rimborsato."
+
+msgid "This search stopped before it finished. Search again to retry."
+msgstr "La ricerca si è interrotta prima di terminare. Cerca di nuovo per riprovare."
 
 msgid "This story has no text to read aloud."
 msgstr "Questo articolo non contiene testo da leggere ad alta voce."
@@ -6376,6 +6554,12 @@ msgstr "Provalo gratis"
 msgid "Try out NewsBlur"
 msgstr "Prova NewsBlur"
 
+msgid "Turn on usage billing"
+msgstr "Attiva la fatturazione a consumo"
+
+msgid "Turn on usage billing:"
+msgstr "Attiva la fatturazione a consumo:"
+
 msgid ""
 "Two different philosophies: NewsBlur is a dedicated RSS reader with intelligence training. Readwise Reader "
 "combines RSS, read-later, and highlights in one app."
@@ -6494,12 +6678,6 @@ msgstr "Passa a un abbonamento Premium per inviare più di un articolo al giorno
 msgid "Upgrade to premium archive"
 msgstr "Passa a Premium Archive"
 
-msgid "Usage billing not enabled"
-msgstr "La fatturazione a consumo non è attiva"
-
-msgid "Usage billing required for AI classifiers"
-msgstr "La fatturazione a consumo è necessaria per i classificatori IA"
-
 msgid "Usage-based billing isn't available right now."
 msgstr "La fatturazione in base all'utilizzo non è al momento disponibile."
 
@@ -6609,6 +6787,10 @@ msgstr "Vuoi altre funzionalità MCP?"
 msgid "Want to unlock even more?"
 msgstr "Vuoi sbloccare ancora di più?"
 
+msgid "Warm"
+msgstr "Caldo"
+
+msgctxt "theme"
 msgid "Warm"
 msgstr "Caldo"
 
@@ -6885,14 +7067,6 @@ msgid "Works with social media profiles, job boards, product pages, and more"
 msgstr "Funziona con profili social, bacheche di lavoro, pagine di prodotti e altro"
 
 msgid ""
-"Write natural language prompts to filter stories by content or images. Natural language classifiers score "
-"stories just like the intelligence trainer, with usage-based billing."
-msgstr ""
-"Scrivi prompt in linguaggio naturale per filtrare gli articoli in base al contenuto o alle immagini. I "
-"classificatori in linguaggio naturale assegnano un punteggio agli articoli proprio come l'addestramento "
-"dell'intelligenza, con addebito in base all'utilizzo."
-
-msgid ""
 "Write regex patterns that match against titles, body text, and URLs. Precise, powerful filtering for "
 "professionals."
 msgstr ""
@@ -7048,6 +7222,9 @@ msgstr "Ieri, %(date)s %(time)s"
 msgid "Yesterday, %(time)s"
 msgstr "Ieri, %(time)s"
 
+msgid "You already have a search running. Wait for it to finish first."
+msgstr "Hai già una ricerca in corso. Attendi che finisca prima."
+
 #, python-format
 msgid "You and %(username)s both follow %(counter)s person:"
 msgid_plural "You and %(username)s both follow %(counter)s people:"
@@ -7106,6 +7283,9 @@ msgid "You can only send %(count)s story per day by email."
 msgid_plural "You can only send %(count)s stories per day by email."
 msgstr[0] "Puoi inviare solo %(count)s articolo al giorno via email."
 msgstr[1] "Puoi inviare solo %(count)s articoli al giorno via email."
+
+msgid "You can raise or remove the limit in your account:"
+msgstr "Puoi aumentare o rimuovere il limite dal tuo account:"
 
 msgid "You can re-upload the attached file to NewsBlur and get all of your sites back."
 msgstr "Puoi caricare di nuovo il file allegato su NewsBlur e recuperare tutti i tuoi siti."
@@ -7430,28 +7610,33 @@ msgstr ""
 
 #, python-format
 msgid ""
-"You've listened to %(limit)s of stories this week. Listening resets on %(day)s, or upgrade to Premium Pro "
+"You've listened to %(limit)s of stories this month. Listening resets on %(day)s, or switch to Premium "
+"Archive Extra for %(extra_limit)s a month."
+msgstr ""
+"Questo mese hai ascoltato %(limit)s di articoli. L'ascolto si reimposta il %(day)s, oppure passa a Premium "
+"Archive Extra per %(extra_limit)s al mese."
+
+#, python-format
+msgid ""
+"You've listened to %(limit)s of stories this month. Listening resets on %(day)s, or upgrade to Premium Pro "
 "for %(pro_limit)s a week."
 msgstr ""
-"Hai ascoltato %(limit)s di articoli questa settimana. Il tempo di ascolto si azzera il %(day)s, oppure "
-"passa a Premium Pro per %(pro_limit)s a settimana."
+"Questo mese hai ascoltato %(limit)s articoli. Il tempo di ascolto si azzera il %(day)s; oppure passa a "
+"Premium Pro per %(pro_limit)s a settimana."
 
 #, python-format
 msgid "You've listened to %(limit)s of stories this week. Listening resets on %(day)s."
 msgstr "Hai ascoltato %(limit)s di articoli questa settimana. Il tempo di ascolto si azzera il %(day)s."
 
+msgid ""
+"You've played all of today's story previews. They come back at midnight, or upgrade to Premium Archive to "
+"listen to full stories."
+msgstr ""
+"Hai ascoltato tutte le anteprime degli articoli di oggi. Torneranno disponibili a mezzanotte, oppure passa "
+"a Premium Archive per ascoltare gli articoli completi."
+
 msgid "You've played all your voice previews for today. They reset at midnight."
 msgstr "Hai esaurito tutte le anteprime vocali di oggi. Si azzerano a mezzanotte."
-
-#, python-format
-msgid "You've previewed %(count)d story today. Upgrade to Premium Archive to listen to full stories."
-msgid_plural "You've previewed %(count)d stories today. Upgrade to Premium Archive to listen to full stories."
-msgstr[0] ""
-"Oggi hai ascoltato un'anteprima di %(count)d articolo. Passa a Premium Archive per ascoltare gli articoli "
-"completi."
-msgstr[1] ""
-"Oggi hai ascoltato un'anteprima di %(count)d articoli. Passa a Premium Archive per ascoltare gli articoli "
-"completi."
 
 msgid ""
 "You've recently been on NewsBlur, so maybe you didn't mean to transition back to the free account? Maybe "
@@ -7459,6 +7644,40 @@ msgid ""
 msgstr ""
 "Di recente hai usato NewsBlur, quindi forse non volevi tornare al piano gratuito? Magari devi solo "
 "rinnovare il tuo abbonamento Premium. Ti aiutiamo a farlo."
+
+#, python-format
+msgid "You've used all %(limit)s Describe searches today. Your limit resets in %(time)s."
+msgstr "Hai esaurito tutte le ricerche Descrivi disponibili oggi (%(limit)s). Il limite si azzera tra %(time)s."
+
+#, python-format
+msgid ""
+"You've used today's %(count)s free natural language classifier test. It resets at midnight, and your "
+"credits reset on the 1st."
+msgid_plural ""
+"You've used today's %(count)s free natural language classifier tests. They reset at midnight, and your "
+"credits reset on the 1st."
+msgstr[0] ""
+"Hai usato il test gratuito di oggi per %(count)s classificatore con linguaggio naturale. Si reimposta a "
+"mezzanotte; i tuoi crediti si reimpostano il giorno 1."
+msgstr[1] ""
+"Hai usato i test gratuiti di oggi per %(count)s classificatori con linguaggio naturale. Si reimpostano a "
+"mezzanotte; i tuoi crediti si reimpostano il giorno 1."
+
+#, python-format
+msgid ""
+"You've used today's %(count)s free natural language classifier test. It resets at midnight. Premium "
+"includes monthly credits that run your classifiers on every new story."
+msgid_plural ""
+"You've used today's %(count)s free natural language classifier tests. They reset at midnight. Premium "
+"includes monthly credits that run your classifiers on every new story."
+msgstr[0] ""
+"Hai utilizzato oggi il tuo test gratuito di classificazione del linguaggio naturale (%(count)s). Si "
+"reimposta a mezzanotte. Premium include crediti mensili per eseguire i classificatori su ogni nuovo "
+"articolo."
+msgstr[1] ""
+"Hai utilizzato oggi tutti i tuoi test gratuiti di classificazione del linguaggio naturale (%(count)s). Si "
+"reimpostano a mezzanotte. Premium include crediti mensili per eseguire i classificatori su ogni nuovo "
+"articolo."
 
 msgid "YouTube search request failed."
 msgstr "La richiesta di ricerca su YouTube non è riuscita."
@@ -7544,6 +7763,9 @@ msgstr ""
 "Il tuo account è ora passato al piano gratuito, con alcune limitazioni. Ma puoi sbloccare di nuovo tutte le"
 " funzionalità a soli <b>36 $/anno</b>."
 
+msgid "Your account is ready. Taking you to NewsBlur..."
+msgstr "Il tuo account è pronto. Ti stiamo portando a NewsBlur..."
+
 msgid ""
 "Your account reverts to the free tier. You keep all your feeds (up to 64), training, and saved stories. No "
 "data is deleted. Upgrade again anytime and everything is restored."
@@ -7614,6 +7836,62 @@ msgstr "Il codice regalo deve essere lungo 12 caratteri."
 
 msgid "Your inbox stays clean"
 msgstr "La tua casella di posta resta in ordine"
+
+#, python-format
+msgid ""
+"Your natural language classifiers reached the $%(monthly_limit)s monthly limit you set for usage billing, "
+"so they've stopped scoring new stories. They start again on %(date)s."
+msgstr ""
+"I tuoi classificatori di linguaggio naturale hanno raggiunto il limite mensile di $%(monthly_limit)s che "
+"hai impostato per la spesa. Hanno quindi smesso di assegnare punteggi ai nuovi articoli. Riprenderanno il "
+"%(date)s."
+
+#, python-format
+msgid ""
+"Your natural language classifiers reached the <b>$%(monthly_limit)s</b> monthly limit you set for usage "
+"billing, so they've stopped scoring new stories. They start again on <b>%(date)s</b>."
+msgstr ""
+"I classificatori in linguaggio naturale hanno raggiunto il limite mensile di <b>$%(monthly_limit)s</b> che "
+"hai impostato per la fatturazione a consumo, quindi hanno smesso di assegnare punteggi ai nuovi articoli. "
+"Riprenderanno il <b>%(date)s</b>."
+
+msgid "Your natural language classifiers reached your monthly limit"
+msgstr "I tuoi classificatori di linguaggio naturale hanno raggiunto il limite mensile"
+
+#, python-format
+msgid ""
+"Your natural language classifiers used this month's %(included_text)s credit, so they've stopped scoring "
+"new stories. They start again on %(date)s, when your credits reset."
+msgid_plural ""
+"Your natural language classifiers used all %(included_text)s of this month's credits, so they've stopped "
+"scoring new stories. They start again on %(date)s, when your credits reset."
+msgstr[0] ""
+"I tuoi classificatori di linguaggio naturale hanno utilizzato il credito di questo mese "
+"(%(included_text)s), quindi hanno smesso di valutare i nuovi articoli. Riprenderanno il %(date)s, quando i "
+"crediti si reimposteranno."
+msgstr[1] ""
+"I tuoi classificatori di linguaggio naturale hanno utilizzato tutti i crediti di questo mese "
+"(%(included_text)s), quindi hanno smesso di valutare i nuovi articoli. Riprenderanno il %(date)s, quando i "
+"crediti si reimposteranno."
+
+#, python-format
+msgid ""
+"Your natural language classifiers used this month's <b>%(included_text)s</b> Credit, so they've stopped "
+"scoring new stories. They start again on <b>%(date)s</b>, when your credits reset."
+msgid_plural ""
+"Your natural language classifiers used all <b>%(included_text)s</b> of this month's credits, so they've "
+"stopped scoring new stories. They start again on <b>%(date)s</b>, when your credits reset."
+msgstr[0] ""
+"I tuoi classificatori con linguaggio naturale hanno usato il credito <b>%(included_text)s</b> di questo "
+"mese e hanno smesso di valutare nuovi articoli. Riprenderanno il <b>%(date)s</b>, quando i crediti si "
+"reimposteranno."
+msgstr[1] ""
+"I tuoi classificatori con linguaggio naturale hanno usato tutti i <b>%(included_text)s</b> crediti di "
+"questo mese e hanno smesso di valutare nuovi articoli. Riprenderanno il <b>%(date)s</b>, quando i crediti "
+"si reimposteranno."
+
+msgid "Your natural language classifiers used this month's credits"
+msgstr "I tuoi classificatori di linguaggio naturale hanno utilizzato i crediti di questo mese"
 
 msgid "Your new password"
 msgstr "La nuova password"

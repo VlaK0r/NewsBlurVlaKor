@@ -7206,6 +7206,18 @@ body {
     transition: background-color 0.36s ease-out;
 }
 
+.NB-feed-story-toggle-read {
+    display: none;
+    width: 100%;
+    border: 0;
+    padding: 0;
+    font-family: inherit;
+}
+
+.NB-pref-manual-read .NB-feed-story-toggle-read {
+    display: flex;
+}
+
 .NB-narrow-content .NB-sideoption {
     float: left;
     margin: 8px 2px 0 0;
@@ -7288,6 +7300,14 @@ body {
     display: flex;
     align-items: center;
     opacity: .25;
+}
+
+.NB-feed-story-toggle-read .NB-sideoption-icon {
+    background-image: url("/media/embed/icons/nouns/mark-read.svg");
+}
+
+.NB-feed-story-toggle-read.NB-mark-unread .NB-sideoption-icon {
+    background-image: url("/media/embed/icons/nouns/indicator-unread.svg");
 }
 
 .NB-sideoption.NB-feed-story-train .NB-sideoption-icon-train {
@@ -17223,333 +17243,15 @@ h5.NB-classifier-section-header {
     position: relative;
 }
 
-/* ======================================= */
-/* = AI Classifier Cost Estimate          = */
-/* ======================================= */
-
-.NB-ai-cost-estimate {
-    padding: 8px 12px;
-    background: #f5f7f9;
-    border: 1px solid #e2e5e9;
-    border-radius: 6px;
-    margin-bottom: 10px;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-}
-
-.NB-ai-cost-amounts {
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    margin-bottom: 2px;
-}
-
-.NB-ai-cost-monthly {
-    font-size: 15px;
-    font-weight: 600;
-    color: #333;
-}
-
-.NB-ai-cost-monthly small {
-    font-size: 11px;
-    font-weight: 400;
-    color: #888;
-    margin-left: 1px;
-}
-
-.NB-ai-cost-separator {
-    color: #ccc;
-    font-size: 12px;
-}
-
-.NB-ai-cost-daily {
-    font-size: 12px;
-    color: #666;
-}
-
-.NB-ai-cost-daily small {
-    font-size: 10px;
-    color: #999;
-    margin-left: 1px;
-}
-
-.NB-ai-cost-breakdown {
-    font-size: 10px;
-    color: #999;
-}
-
-.NB-ai-cost-preview {
-    font-size: 11px;
-    color: #888;
-}
-
-.NB-ai-cost-preview b {
-    color: #555;
-}
-
-.NB-ai-billing-action {
-    font-size: 11px;
-    padding: 4px 10px;
-    border-radius: 12px;
-    text-decoration: none;
-    white-space: nowrap;
-    cursor: pointer;
-    font-weight: 600;
-    margin-top: 2px;
-}
-
-.NB-ai-billing-setup {
-    background: #fff3cd;
-    border: 1px solid #ffc107;
-    color: #6d5a00;
-}
-
-.NB-ai-billing-manage {
-    background: #e8f5e9;
-    border: 1px solid #81c784;
-    color: #2e7d32;
-}
-
-/* ================================= */
-/* = Spending Limit (Account Dialog) = */
-/* ================================= */
-
-.NB-usage-billing-limit-section {
-    clear: both;
-    margin-top: 12px;
-    padding-top: 10px;
-    border-top: 1px solid #e0e0e0;
-}
-
-.NB-usage-billing-limit-label {
-    font-weight: 600;
-    font-size: 12px;
-    color: #666;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    margin-bottom: 6px;
-}
-
-.NB-usage-billing-limit-input-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 4px;
-}
-
-.NB-usage-billing-limit-dollar {
-    font-weight: 600;
-    font-size: 14px;
-    color: #333;
-}
-
-.NB-usage-billing-limit-input {
-    width: 80px;
-    padding: 4px 8px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    font-size: 13px;
-}
-
-.NB-usage-billing-limit-per-month {
-    color: #666;
-    font-size: 12px;
-}
-
-.NB-usage-billing-limit-help {
-    font-size: 11px;
-    color: #888;
-    margin-top: 4px;
-}
-
-/* Progress bar */
-.NB-usage-billing-limit-bar {
-    position: relative;
-    height: 22px;
-    background: #e9ecef;
-    border-radius: 4px;
-    overflow: hidden;
-    margin-bottom: 6px;
-}
-
-.NB-usage-billing-limit-bar-fill {
-    height: 100%;
-    background: #81c784;
-    transition: width 0.3s;
-}
-
-.NB-usage-billing-limit-bar.NB-limit-warning .NB-usage-billing-limit-bar-fill {
-    background: #ffc107;
-}
-
-.NB-usage-billing-limit-bar.NB-limit-reached .NB-usage-billing-limit-bar-fill {
-    background: #e57373;
-}
-
-.NB-usage-billing-limit-bar-text {
-    position: absolute;
-    top: 50%;
-    left: 8px;
-    transform: translateY(-50%);
-    font-size: 11px;
-    font-weight: 600;
-    color: #333;
-}
-
-.NB-usage-billing-limit-nolimit {
-    font-size: 12px;
-    color: #666;
-    margin-bottom: 4px;
-}
-
-/* Current spend hero section */
-.NB-usage-billing-current-spend-section {
-    margin: 8px 0 12px;
-    padding: 12px 16px;
-    background: #f8f9fa;
-    border-radius: 6px;
-    border: 1px solid #e0e0e0;
-}
-
-.NB-usage-billing-spend-hero {
-    font-size: 28px;
-    font-weight: 700;
-    color: #333;
-    line-height: 1.2;
-}
-
-.NB-usage-billing-spend-period {
-    font-size: 12px;
-    color: #888;
-    margin-top: 2px;
-    margin-bottom: 4px;
-}
-
-.NB-usage-billing-current-spend-section .NB-usage-billing-limit-bar {
-    margin-top: 8px;
-}
-
-.NB-usage-billing-limit-reached-note {
-    font-size: 11px;
-    color: #c62828;
-    font-weight: 600;
-    margin-top: 4px;
-}
-
-.NB-usage-billing-upcoming-charge {
-    font-size: 12px;
-    color: #666;
-    margin-top: 8px;
-    padding-top: 8px;
-    border-top: 1px dashed #e0e0e0;
-}
-
-.NB-usage-billing-upcoming-amount {
-    font-weight: 700;
-    color: #333;
-}
-
-/* Invoice line items */
-.NB-account-payment-line-items {
-    width: 100%;
-    margin-top: 6px;
-    padding-top: 6px;
-    border-top: 1px dashed #e0e0e0;
-}
-
-.NB-account-payment-line-item {
-    display: flex;
-    align-items: center;
-    font-size: 11px;
-    color: #666;
-    padding: 2px 0;
-}
-
-.NB-account-payment-line-item-desc {
-    flex: 1;
-}
-
-.NB-account-payment-line-item-qty {
-    width: 50px;
-    text-align: right;
-    color: #999;
-    margin-right: 8px;
-}
-
-.NB-account-payment-line-item-amount {
-    width: 60px;
-    text-align: right;
-    font-weight: 600;
-}
-
-.NB-account-usage-payments .NB-account-payment {
-    flex-wrap: wrap;
-}
-
 /* Dark theme overrides */
-.NB-dark .NB-usage-billing-current-spend-section {
-    background: #2a2a2a;
-    border-color: #444;
-}
-
-.NB-dark .NB-usage-billing-spend-hero {
-    color: #e0e0e0;
-}
-
-.NB-dark .NB-usage-billing-upcoming-amount {
-    color: #e0e0e0;
-}
-
-.NB-dark .NB-usage-billing-upcoming-charge {
-    border-top-color: #444;
-}
-
-.NB-dark .NB-account-payment-line-items {
-    border-top-color: #444;
-}
-
-.NB-dark .NB-usage-billing-limit-bar {
-    background: #333;
-}
-
-.NB-dark .NB-account-usage-payments .NB-account-payment {
-    border-bottom-color: #444;
-}
-
-.NB-dark .NB-account-payment-line-item {
-    color: #aaa;
-}
-
-.NB-dark .NB-account-payment-line-item-qty {
-    color: #888;
-}
-
-.NB-dark .NB-account-usage-payments .NB-account-payment-invoice,
 .NB-dark .NB-account-payments .NB-account-payment-invoice {
     background-color: #3a3a3a;
     color: #ccc;
 }
 
-.NB-dark .NB-account-usage-payments .NB-account-payment-invoice:hover,
 .NB-dark .NB-account-payments .NB-account-payment-invoice:hover {
     background-color: #FAD961;
     color: #505050;
-}
-
-/* Limit reached banner in classifier dialog */
-.NB-ai-filter-limit-reached-banner-inner {
-    background: linear-gradient(135deg, #ffebee 0%, #ffcdd2 100%);
-    border: 1px solid #ef9a9a;
-    border-radius: 6px;
-    padding: 8px 12px;
-    font-size: 12px;
-    margin-bottom: 10px;
-}
-
-.NB-ai-filter-limit-reached-banner-inner a {
-    color: #c62828;
-    font-weight: 700;
 }
 
 /* ======================== */
@@ -17691,6 +17393,16 @@ h5.NB-classifier-section-header {
     margin-top: 6px;
     text-align: center;
     letter-spacing: 0.2px;
+}
+
+/* How an AI filter was understood, e.g. "sports" for "Hide anything about sports"
+   (reader_classifier.js make_ai_test_result). */
+.NB-ai-filter-understood-as {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #808080;
+    text-align: center;
 }
 
 .NB-image-filter-status-match {
@@ -20003,6 +19715,45 @@ h5.NB-classifier-section-header {
 
 .NB-menu-manage .NB-menu-manage-theme .segmented-control li {
     padding: 4px 8px;
+}
+
+/* reader.css: the theme row leads with Auto and then shows each theme as a circle of its own color,
+ * the way the iOS menus do (clients/ios/Classes/MenuViewController.m, theme_color_*.png). Five equal
+ * segments, with the selected one filled like any other segmented control. */
+.NB-menu-manage .NB-options-theme .NB-theme-option {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 18px;
+}
+
+.NB-theme-swatch {
+    display: block;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.NB-dark .NB-theme-swatch {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.NB-theme-swatch-light {
+    background-color: #FAFAF8;
+}
+
+.NB-theme-swatch-sepia {
+    background-color: #F3E2CB;
+}
+
+.NB-theme-swatch-gray {
+    background-color: #5A5A5C;
+}
+
+.NB-theme-swatch-dark {
+    background-color: #1C1C1E;
 }
 
 .NB-menu-manage .NB-menu-manage-font .NB-menu-manage-image {
@@ -22937,9 +22688,19 @@ h5.NB-classifier-section-header {
 }
 
 .NB-modal-admin .NB-account-payments,
+.NB-modal-admin .NB-admin-listen,
 .NB-modal-admin .NB-admin-actions {
     overflow: hidden;
     padding: 12px 24px;
+}
+
+.NB-modal-admin .NB-admin-listen-line {
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+.NB-modal-admin .NB-admin-listen .NB-modal-submit-button {
+    margin-top: 8px;
 }
 
 .NB-modal-admin .NB-modal-submit-button {
@@ -26242,16 +26003,17 @@ h5.NB-classifier-section-header {
     /* violet */
 }
 
-.NB-premium-tier-premium .NB-premium-tier-features li.NB-10 .NB-premium-bullet-image {
-    background-image: url('/media/embed/icons/nouns/writing.svg');
-    filter: invert(37%) sepia(93%) saturate(2000%) hue-rotate(200deg) brightness(95%) contrast(100%);
-    /* blue */
-}
-
 .NB-premium-tier-premium .NB-premium-tier-features li.NB-11 .NB-premium-bullet-image {
     background-image: url('/media/embed/icons/nouns/mcp-agent.svg');
     filter: invert(25%) sepia(70%) saturate(2500%) hue-rotate(230deg) brightness(90%) contrast(105%);
     /* indigo */
+}
+
+/* reader.css: AI text and image filters, the same icon as the Archive and Pro credit lines */
+.NB-premium-tier-premium .NB-premium-tier-features li.NB-10 .NB-premium-bullet-image {
+    background-image: url('/media/embed/icons/nouns/writing.svg');
+    filter: invert(37%) sepia(93%) saturate(2000%) hue-rotate(200deg) brightness(95%) contrast(100%);
+    /* blue */
 }
 
 /* Archive tier icons with individual vivid colors */
@@ -26363,10 +26125,126 @@ h5.NB-classifier-section-header {
     /* indigo */
 }
 
+/* reader.css: Premium Archive's Listen line is a two-position toggle between 1 hour a month (Premium Archive)
+   and 10 hours a month (Premium Archive Extra). The thumb slides under the chosen option; inset-inline-start keeps
+   it on the right side in right-to-left languages. */
+.NB-premium-tier-features li.NB-feature-listen-hours {
+    padding-bottom: 8px;
+}
+
+.NB-listen-hours-title {
+    margin-bottom: 7px;
+}
+
+.NB-listen-hours {
+    position: relative;
+    display: flex;
+    padding: 3px;
+    border-radius: 10px;
+    background: #eef2f7;
+    box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+}
+
+.NB-listen-hours-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    inset-inline-start: 3px;
+    width: calc(50% - 3px);
+    border-radius: 7px;
+    background: #ffffff;
+    box-shadow:
+        0 1px 2px rgba(15, 23, 42, 0.12),
+        0 2px 6px rgba(37, 99, 235, 0.12);
+    transition: inset-inline-start 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.NB-premium-archive-extra .NB-listen-hours-thumb {
+    inset-inline-start: 50%;
+}
+
+.NB-listen-hours-option {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: 6px 4px 5px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    font: inherit;
+    color: #64748b;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.NB-listen-hours-option:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 1px;
+}
+
+.NB-listen-hours-option[aria-checked="true"] {
+    color: #1d4ed8;
+    cursor: default;
+}
+
+.NB-listen-hours-option-label {
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.NB-listen-hours-option-price {
+    font-size: 11px;
+    opacity: 0.8;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The header price and plan name change with the toggle; a short fade makes the change noticeable. */
+.NB-premium-archive-name,
+.NB-premium-archive-price {
+    transition: opacity 0.2s ease;
+}
+
+/* The plan not chosen keeps its full width but takes no space, so its PayPal button renders at the right size. */
+.NB-premium-archive-actions {
+    position: relative;
+}
+
+.NB-premium-archive-plan-hidden {
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .NB-listen-hours-thumb,
+    .NB-listen-hours-option {
+        transition: none;
+    }
+}
+
 .NB-premium-tier-features-archive li.NB-19 .NB-premium-bullet-image {
     background-image: url('/media/embed/icons/nouns/listen.svg');
     filter: invert(40%) sepia(80%) saturate(1800%) hue-rotate(80deg) brightness(90%) contrast(100%);
     /* green */
+}
+
+.NB-premium-tier-features-archive li.NB-20 .NB-premium-bullet-image {
+    background-image: url('/media/embed/icons/nouns/writing.svg');
+    filter: invert(37%) sepia(93%) saturate(2000%) hue-rotate(200deg) brightness(95%) contrast(100%);
+    /* blue */
+}
+
+/* reader.css: Describe's line carries the same sparkles the Describe tab uses (describe_feeds_view.js). */
+.NB-premium-tier-features-archive li.NB-21 .NB-premium-bullet-image {
+    background-image: url('/media/img/icons/lucide/sparkles.svg');
+    filter: invert(55%) sepia(75%) saturate(1500%) hue-rotate(140deg) brightness(95%) contrast(95%);
+    /* teal */
 }
 
 /* Pro tier icons with individual vivid colors */
@@ -26399,6 +26277,12 @@ h5.NB-classifier-section-header {
     background-image: url('/media/embed/icons/nouns/listen.svg');
     filter: invert(40%) sepia(80%) saturate(1800%) hue-rotate(80deg) brightness(90%) contrast(100%);
     /* green */
+}
+
+.NB-premium-tier-features-pro li.NB-7 .NB-premium-bullet-image {
+    background-image: url('/media/embed/icons/nouns/writing.svg');
+    filter: invert(37%) sepia(93%) saturate(2000%) hue-rotate(200deg) brightness(95%) contrast(100%);
+    /* blue */
 }
 
 .NB-premium-tier-features-pro li.NB-6 .NB-premium-bullet-image {
@@ -27614,9 +27498,17 @@ h5.NB-classifier-section-header {
     margin-bottom: 0;
 }
 
+/* reader.css: the dialog is 1050px wide (reader_preferences.js) and its tabs half again as tall as
+ * other dialogs' (css/reader/modals.css). The two columns are proportions, so they still sit side
+ * by side when a smaller window squeezes the dialog. */
+.NB-modal.NB-modal-preferences .NB-tab {
+    height: 600px;
+    padding: 0 12px 18px 2px;
+}
+
 .NB-modal-preferences .NB-preference .NB-preference-options {
     float: right;
-    width: 420px;
+    width: 64%;
     overflow: hidden;
     padding: 2px 0;
 }
@@ -27627,7 +27519,7 @@ h5.NB-classifier-section-header {
 
 .NB-modal-preferences .NB-preference .NB-preference-label {
     float: left;
-    width: 176px;
+    width: 27%;
     position: relative;
 }
 
@@ -27776,24 +27668,842 @@ h5.NB-classifier-section-header {
     margin: -5px 6px 0 2px;
 }
 
-.NB-modal-preferences .NB-preference.NB-preference-reduce-motion .NB-preference-options {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: start;
-    column-gap: 4px;
+/* ======================= */
+/* = Preferences: layout = */
+/* ======================= */
+
+/* reader.css: reader_preferences.js builds each tab as groups of rows. A group is a titled panel,
+ * and a row is one preference: its name and a line of explanation on the left, its control on the
+ * right. These rules replace the float layout above for rows inside a group. */
+.NB-preference-group {
+    margin: 20px 0 0;
 }
 
-.NB-modal-preferences .NB-preference.NB-preference-reduce-motion .NB-preference-options label {
+.NB-preference-group-title {
+    margin: 0 0 8px 6px;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.6;
+}
+
+.NB-preference-group-rows {
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.035);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
+
+.NB-dark .NB-preference-group-rows {
+    background-color: rgba(255, 255, 255, 0.045);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.NB-modal-preferences .NB-preference-group .NB-preference {
+    display: grid;
+    grid-template-columns: 27% minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+    margin: 0;
+    padding: 16px 18px;
+    overflow: visible;
+    border-radius: 0;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    background: none;
+}
+
+.NB-dark .NB-modal-preferences .NB-preference-group .NB-preference {
+    border-bottom-color: rgba(255, 255, 255, 0.07);
+}
+
+.NB-modal-preferences .NB-preference-group .NB-preference:last-child {
+    border-bottom: none;
+}
+
+.NB-modal-preferences .NB-preference-group .NB-preference .NB-preference-label,
+.NB-modal-preferences .NB-preference-group .NB-preference .NB-preference-options {
+    float: none;
+    width: auto;
+    overflow: visible;
+    padding: 0;
+    column-count: auto;
+}
+
+.NB-preference-title {
+    padding-top: 4px;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.NB-modal-preferences .NB-preference-group .NB-preference .NB-preference-sublabel {
+    margin: 3px 0 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: inherit;
+    opacity: 0.6;
+    text-wrap: pretty;
+}
+
+.NB-modal-preferences .NB-preference-group .NB-preference .NB-preference-sublabel-link {
+    margin: 4px 0 0;
+    font-size: 12px;
+}
+
+/* ====================== */
+/* = Preferences: cards = */
+/* ====================== */
+
+/* reader.css: a choice between a few options is a row of cards, five to a row so that every row
+ * lines up with the theme tiles. Each card is a drawing from reader_preferences_art.js over a short
+ * name. Most hold a real radio button (make_cards), kept out of sight, so :has() does the marking. */
+.NB-pref-cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 4px 4px 0;
+    list-style: none;
+}
+
+.NB-modal-preferences .NB-preference .NB-preference-options .NB-pref-card {
+    position: relative;
+    display: block;
+    float: none;
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    text-align: center;
+    outline: none;
+}
+
+.NB-modal-preferences .NB-preference .NB-preference-options .NB-pref-card input,
+.NB-modal-preferences .NB-preference .NB-preference-options input.NB-pref-hidden,
+.NB-modal-preferences .NB-preference .NB-preference-options .NB-pref-chip input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.NB-pref-art {
+    display: block;
+    aspect-ratio: 120 / 76;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: var(--nb-art-page);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.14s ease-out, transform 0.14s ease-out;
+}
+
+.NB-pref-art-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.NB-pref-caption {
+    display: block;
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 16px;
+    opacity: 0.7;
+    text-wrap: balance;
+    transition: opacity 0.14s ease-out;
+}
+
+.NB-pref-card:hover .NB-pref-caption {
+    opacity: 1;
+}
+
+.NB-pref-card:hover .NB-pref-art,
+.NB-pref-card:focus-visible .NB-pref-art,
+.NB-pref-card:has(input:focus-visible) .NB-pref-art {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 0 0 4px rgba(92, 137, 201, 0.25), 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.NB-pref-card:active .NB-pref-art {
+    transform: scale(0.96);
+}
+
+.NB-pref-card.NB-active .NB-pref-art,
+.NB-pref-card:has(input:checked) .NB-pref-art {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 0 0 3px #5C89C9, 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.NB-pref-card.NB-active .NB-pref-caption,
+.NB-pref-card:has(input:checked) .NB-pref-caption {
+    opacity: 1;
+    font-weight: bold;
+}
+
+.NB-pref-card:has(input:disabled) {
+    cursor: default;
+    opacity: 0.5;
+}
+
+.NB-dark .NB-pref-art {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.NB-dark .NB-pref-card:hover .NB-pref-art,
+.NB-dark .NB-pref-card:focus-visible .NB-pref-art,
+.NB-dark .NB-pref-card:has(input:focus-visible) .NB-pref-art {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 4px rgba(143, 189, 232, 0.3), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.NB-dark .NB-pref-card.NB-active .NB-pref-art,
+.NB-dark .NB-pref-card:has(input:checked) .NB-pref-art {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 3px #8FBDE8, 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* reader.css: the colors every drawing is made of. They follow the theme: css/reader/sepiamode.css
+ * and graymode.css set their own, and the dark theme's are below. */
+.NB-modal-preferences {
+    --nb-art-page: #FFFFFF;
+    --nb-art-panel: #EAECE5;
+    --nb-art-line: #CDD0C7;
+    --nb-art-ink: #9A9D94;
+    --nb-art-strong: #5E6267;
+    --nb-art-accent: #5C89C9;
+    --nb-art-select: #FFF3A8;
+    --nb-art-good: #6EA85E;
+    --nb-art-notice: #E0A33C;
+    --nb-art-bad: #CB5F58;
+    --nb-art-dark: #45474A;
+    --nb-art-white: #FFFFFF;
+}
+
+.NB-dark .NB-modal-preferences {
+    --nb-art-page: #171B20;
+    --nb-art-panel: #222A31;
+    --nb-art-line: #3E4954;
+    --nb-art-ink: #74828F;
+    --nb-art-strong: #C5CFD8;
+    --nb-art-accent: #8FBDE8;
+    --nb-art-select: #354D61;
+    --nb-art-good: #6DB37A;
+    --nb-art-notice: #D9A94E;
+    --nb-art-bad: #D0747A;
+    --nb-art-dark: #0D1013;
+    --nb-art-white: #F1F4F6;
+}
+
+.NB-pref-art-svg .ap { fill: var(--nb-art-page); }
+.NB-pref-art-svg .as { fill: var(--nb-art-panel); }
+.NB-pref-art-svg .al { fill: var(--nb-art-line); }
+.NB-pref-art-svg .ak { fill: var(--nb-art-ink); }
+.NB-pref-art-svg .ab { fill: var(--nb-art-strong); }
+.NB-pref-art-svg .aa { fill: var(--nb-art-accent); }
+.NB-pref-art-svg .ay { fill: var(--nb-art-select); }
+.NB-pref-art-svg .ag { fill: var(--nb-art-good); }
+.NB-pref-art-svg .ao { fill: var(--nb-art-notice); }
+.NB-pref-art-svg .ar { fill: var(--nb-art-bad); }
+.NB-pref-art-svg .ad { fill: var(--nb-art-dark); }
+.NB-pref-art-svg .aw { fill: var(--nb-art-white); }
+
+.NB-pref-art-svg text {
+    font-family: inherit;
+    font-weight: bold;
+}
+
+.NB-pref-art-svg .astroke {
+    fill: none;
+    stroke: var(--nb-art-white);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.NB-pref-art-svg .aline,
+.NB-pref-art-svg .astrokeonly {
+    fill: none;
+    stroke: var(--nb-art-strong);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.NB-pref-art-svg .aarrow {
+    fill: none;
+    stroke: var(--nb-art-accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.NB-pref-art-svg .acur {
+    stroke: var(--nb-art-page);
+    stroke-width: 1;
+    stroke-linejoin: round;
+}
+
+.NB-pref-art-svg .aghost {
+    opacity: 0.4;
+}
+
+.NB-pref-art-svg .afade {
+    opacity: 0.55;
+}
+
+.NB-pref-art-svg .afadeup {
+    opacity: 0.82;
+}
+
+.NB-pref-art-svg .ashadow {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+}
+
+/* ====================== */
+/* = Preferences: chips = */
+/* ====================== */
+
+/* reader.css: lists where any number of things can be on (make_chips) are checkboxes drawn as chips. */
+.NB-pref-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 4px 4px 0;
+}
+
+.NB-pref-chip {
+    position: relative;
+    border-radius: 17px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16);
+    transition: background-color 0.14s ease-out, box-shadow 0.14s ease-out;
+}
+
+.NB-dark .NB-pref-chip {
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.NB-modal-preferences .NB-preference .NB-preference-options .NB-pref-chip label {
+    display: block;
+    float: none;
+    margin: 0;
+    padding: 8px 14px;
+    font-size: 13px;
+    line-height: 18px;
+    cursor: pointer;
+    opacity: 0.65;
+}
+
+.NB-pref-chip:hover label,
+.NB-pref-chip:has(input:checked) label {
+    opacity: 1;
+}
+
+.NB-pref-chip:has(input:checked) {
+    background-color: rgba(92, 137, 201, 0.16);
+    box-shadow: inset 0 0 0 1.5px #5C89C9;
+}
+
+.NB-dark .NB-pref-chip:has(input:checked) {
+    background-color: rgba(143, 189, 232, 0.16);
+    box-shadow: inset 0 0 0 1.5px #8FBDE8;
+}
+
+.NB-pref-chip:has(input:focus-visible) {
+    box-shadow: inset 0 0 0 1.5px #5C89C9, 0 0 0 3px rgba(92, 137, 201, 0.25);
+}
+
+.NB-pref-chip:active {
+    transform: scale(0.96);
+}
+
+/* reader.css: the sharing services and story buttons keep the icons set on their labels further
+ * down this file. */
+.NB-modal-preferences .NB-preference.NB-preference-story-share .NB-pref-chips .NB-pref-chip label,
+.NB-modal-preferences .NB-preference.NB-preference-story-sideoptions .NB-pref-chips .NB-pref-chip label {
+    padding-left: 38px;
+    background-position: 13px center;
+}
+
+/* ============ */
+/* = Tooltips = */
+/* ============ */
+
+/* reader.css: the one tooltip reader_utils.js show_tip moves between elements that carry data-tip:
+ * the Preferences cards and the theme circles. It appears at once and looks the same in every
+ * browser and theme, unlike a title attribute. */
+.NB-tip {
+    position: fixed;
+    z-index: 100000;
+    top: 0;
+    left: 0;
+    max-width: 250px;
+    padding: 7px 11px 8px;
+    border-radius: 7px;
+    background-color: #1F2124;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    color: #FFFFFF;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+    text-wrap: balance;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+.NB-tip.NB-visible {
+    visibility: visible;
+}
+
+.NB-tip-arrow {
+    position: absolute;
+    bottom: -4px;
+    width: 9px;
+    height: 9px;
+    margin-left: -4.5px;
+    border-radius: 1px;
+    background-color: inherit;
+    transform: rotate(45deg);
+}
+
+.NB-tip.NB-below .NB-tip-arrow {
+    top: -4px;
+    bottom: auto;
+}
+
+.NB-dark .NB-tip {
+    background-color: #0B0C0D;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+
+/* ======================== */
+/* = Preferences: details = */
+/* ======================== */
+
+/* reader.css: a line under a row of cards for something that goes with one of them, like the
+ * folder to open, a slider's sentence or a checkbox. */
+.NB-pref-detail {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 14px 4px 0;
+    font-size: 13px;
+    line-height: 20px;
+}
+
+.NB-modal-preferences .NB-preference .NB-preference-options .NB-pref-detail label {
     float: none;
     margin: 0;
     padding: 0;
 }
 
-.NB-modal-preferences .NB-preference-reduce-motion .NB-preference-description {
-    grid-column: 2;
-    margin-top: 4px;
+.NB-modal-preferences .NB-preference .NB-preference-options label.NB-pref-detail {
+    float: none;
+    margin: 14px 4px 0;
+    padding: 0;
+    cursor: default;
+}
+
+/* reader.css: a slider's sentence belongs to one card, and is dimmed until that card is chosen. */
+.NB-modal-preferences .NB-pref-slider-line .NB-preference-slider,
+.NB-modal-preferences .NB-pref-slider-line .NB-tangle-readstorydelay {
+    flex: 0 0 auto;
+    display: block;
+    top: 0;
+    width: 140px;
+    margin: 0 8px;
+}
+
+.NB-preference-readstorydelay:not(:has(input[value="1"]:checked)) .NB-pref-slider-line,
+.NB-preference-keyboard-verticalarrows:not(:has(input[value="scroll"]:checked)) .NB-pref-slider-line {
+    opacity: 0.5;
+}
+
+.NB-preference-autoopenfolder:not(:has(input[value="1"]:checked)) .NB-pref-detail {
+    opacity: 0.5;
+}
+
+.NB-modal-preferences .NB-preference .NB-preference-options .NB-pref-detail input[type=checkbox] {
+    float: none;
+    margin: 0;
+}
+
+/* reader.css: every dropdown in the dialog is the same size: language, timezone and the folder
+ * picker that views/feed_folder_picker_view.js puts in place of its select. */
+.NB-modal-preferences .NB-preference-group .NB-preference-options select {
+    box-sizing: border-box;
+    width: 340px;
+    max-width: calc(100% - 8px);
+    height: 36px;
+    margin: 4px;
+    padding: 0 10px;
+    border: 1px solid rgba(0, 0, 0, 0.22);
+    border-radius: 6px;
+    font-size: 15px;
+}
+
+.NB-modal-preferences .NB-preference-group .NB-preference-autoopenfolder .NB-pref-detail {
+    display: block;
+}
+
+.NB-modal-preferences .NB-preference-group .NB-preference-autoopenfolder .NB-feed-folder-picker-trigger {
+    box-sizing: border-box;
+    width: 340px;
+    max-width: 100%;
+    min-height: 36px;
+    margin: 0;
+    font-size: 15px;
+}
+
+.NB-pref-action {
+    display: inline-block;
+    margin: 4px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.NB-modal-preferences .NB-preference-group .NB-preference-email-status {
+    margin: 4px;
+}
+
+.NB-modal-preferences .NB-preference-group .NB-preference-label .NB-keyboard-shortcut-key {
+    float: none;
+    display: inline-block;
+    margin: 0 4px 0 0;
+}
+
+.NB-modal-preferences .NB-preference-group .NB-preference-daysofunread .NB-preference-options {
+    padding: 4px;
+}
+
+/* reader.css: the pill ahead of the tabs that says a change was saved (reader_preferences.js
+ * set_status). It keeps its place while hidden so the tabs never shift. */
+.NB-preferences-status {
+    float: left;
+    margin: 2px 14px 0 0;
+    padding: 4px 11px;
+    border-radius: 12px;
+    background-color: rgba(0, 0, 0, 0.06);
+    font-size: 11px;
+    font-weight: bold;
+    line-height: 16px;
+    white-space: nowrap;
+    visibility: hidden;
+    transition: background-color 0.14s ease-out, color 0.14s ease-out;
+}
+
+.NB-preferences-status.NB-visible {
+    visibility: visible;
+}
+
+.NB-preferences-status.NB-saved {
+    background-color: rgba(52, 145, 46, 0.14);
+    color: #2B7326;
+}
+
+.NB-preferences-status.NB-saved::before {
+    content: "\2713\00a0";
+}
+
+.NB-preferences-status.NB-error {
+    background-color: rgba(179, 56, 44, 0.13);
+    color: #B3382C;
+}
+
+.NB-dark .NB-preferences-status {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.NB-dark .NB-preferences-status.NB-saved {
+    background-color: rgba(109, 179, 122, 0.2);
+    color: #9AD8A8;
+}
+
+.NB-dark .NB-preferences-status.NB-error {
+    background-color: rgba(208, 116, 122, 0.2);
+    color: #F0A39B;
+}
+
+/* ============================= */
+/* = Preferences: theme chooser = */
+/* ============================= */
+
+/* reader.css: built by reader_preferences.js make_theme_chooser. Five tiles pick a theme, each a
+ * small drawing of the reader in that theme. The panel under them picks the light theme and the
+ * dark theme that Auto switches between. */
+.NB-theme-chooser {
+    padding: 4px 4px 0;
+}
+
+.NB-theme-choices {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.NB-theme-choice {
+    cursor: pointer;
+    text-align: center;
+    outline: none;
+}
+
+/* reader.css: every preview is drawn from these five colors, set per theme below. They are the
+ * theme's real colors whatever theme the reader is in, so css/reader/sepiamode.css and
+ * graymode.css leave them alone. */
+.NB-theme-preview {
+    position: relative;
+    display: flex;
+    height: 72px;
+    border-radius: 8px;
+    overflow: hidden;
+    background-color: var(--nb-preview-page);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
+    transition: box-shadow 0.14s ease-out, transform 0.14s ease-out;
+}
+
+.NB-theme-preview-light {
+    --nb-preview-page: #FFFFFF;
+    --nb-preview-feeds: #EAECE5;
+    --nb-preview-line: #C4C8BC;
+    --nb-preview-text: #9A9D94;
+    --nb-preview-selected: #FFF3A8;
+}
+
+.NB-theme-preview-sepia {
+    --nb-preview-page: #FAF5ED;
+    --nb-preview-feeds: #F3E2CB;
+    --nb-preview-line: #D4C8B8;
+    --nb-preview-text: #A39281;
+    --nb-preview-selected: #F5D1A2;
+}
+
+.NB-theme-preview-gray {
+    --nb-preview-page: #2B2B2B;
+    --nb-preview-feeds: #474747;
+    --nb-preview-line: #6C6C6C;
+    --nb-preview-text: #9C9C9C;
+    --nb-preview-selected: #586B82;
+}
+
+.NB-theme-preview-dark {
+    --nb-preview-page: #171B20;
+    --nb-preview-feeds: #222A31;
+    --nb-preview-line: #4A5661;
+    --nb-preview-text: #8593A0;
+    --nb-preview-selected: #354D61;
+}
+
+.NB-theme-preview-feeds {
+    flex: 0 0 31%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 9px 6px;
+    background-color: var(--nb-preview-feeds);
+}
+
+.NB-theme-preview-feed {
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--nb-preview-line);
+}
+
+.NB-theme-preview-feed:nth-child(3) {
+    width: 70%;
+}
+
+.NB-theme-preview-feed.NB-selected {
+    height: 8px;
+    margin: -2px -3px;
+    border-radius: 3px;
+    background-color: var(--nb-preview-selected);
+}
+
+.NB-theme-preview-stories {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 9px 9px;
+}
+
+.NB-theme-preview-story {
+    height: 4px;
+    border-radius: 2px;
+    background-color: var(--nb-preview-text);
+}
+
+.NB-theme-preview-story:nth-child(1) {
+    width: 82%;
+}
+
+.NB-theme-preview-story:nth-child(3) {
+    width: 94%;
+    opacity: 0.55;
+}
+
+.NB-theme-preview-story:nth-child(4) {
+    width: 60%;
+    opacity: 0.55;
+}
+
+.NB-theme-preview-story.NB-selected {
+    height: 12px;
+    margin: -1px -4px;
+    border-radius: 3px;
+    background-color: var(--nb-preview-selected);
+}
+
+/* reader.css: the Auto tile is the light theme it uses with the dark one laid over its far corner. */
+.NB-theme-preview-auto {
+    position: relative;
+    border-radius: 8px;
+    transition: transform 0.14s ease-out;
+}
+
+.NB-theme-preview-auto .NB-theme-preview-night {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.NB-theme-choice-name {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 16px;
+    opacity: 0.7;
+    transition: opacity 0.14s ease-out;
+}
+
+.NB-theme-choice:hover .NB-theme-choice-name {
+    opacity: 1;
+}
+
+.NB-theme-choice:hover .NB-theme-preview:not(.NB-theme-preview-night),
+.NB-theme-choice:focus-visible .NB-theme-preview:not(.NB-theme-preview-night) {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 0 0 4px rgba(92, 137, 201, 0.25), 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.NB-theme-choice:active .NB-theme-preview:not(.NB-theme-preview-night),
+.NB-theme-choice:active .NB-theme-preview-auto {
+    transform: scale(0.96);
+}
+
+.NB-theme-choice.NB-active .NB-theme-preview:not(.NB-theme-preview-night) {
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 0 0 3px #5C89C9, 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.NB-theme-choice.NB-active .NB-theme-choice-name {
+    opacity: 1;
+    font-weight: bold;
+}
+
+.NB-dark .NB-theme-preview {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.NB-dark .NB-theme-choice:hover .NB-theme-preview:not(.NB-theme-preview-night),
+.NB-dark .NB-theme-choice:focus-visible .NB-theme-preview:not(.NB-theme-preview-night) {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 4px rgba(143, 189, 232, 0.3), 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.NB-dark .NB-theme-choice.NB-active .NB-theme-preview:not(.NB-theme-preview-night) {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 0 0 3px #8FBDE8, 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* reader.css: Auto's two themes. The panel is always there so the choices can be set ahead of
+ * time. It stands out while Auto is the theme, and the side the device is on now is not dimmed. */
+.NB-theme-auto {
+    margin-top: 18px;
+    padding: 12px 14px 14px;
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.035);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05);
+    transition: background-color 0.14s ease-out;
+}
+
+.NB-dark .NB-theme-auto {
+    background-color: rgba(255, 255, 255, 0.045);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+}
+
+.NB-theme-auto-title {
     font-size: 12px;
-    opacity: .7;
+    opacity: 0.65;
+}
+
+.NB-theme-auto.NB-active .NB-theme-auto-title {
+    opacity: 0.9;
+}
+
+.NB-theme-auto-sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 10px;
+}
+
+.NB-theme-auto-side-title {
+    margin-bottom: 6px;
+    font-size: 13px;
+}
+
+.NB-theme-auto.NB-active .NB-theme-auto-side:not(.NB-in-effect) {
+    opacity: 0.6;
+}
+
+.NB-theme-auto.NB-active .NB-theme-auto-side:hover,
+.NB-theme-auto.NB-active .NB-theme-auto-side:focus-within {
+    opacity: 1;
+}
+
+.NB-modal-preferences .NB-theme-auto .segmented-control.NB-theme-auto-control {
+    display: flex;
+    float: none;
+    margin: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.NB-modal-preferences .NB-theme-auto .NB-theme-auto-option {
+    flex: 1 1 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: auto;
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+/* reader.css: on a phone a preference's name sits above its control, and cards run three to a row. */
+.NB-mobile .NB-modal-preferences .NB-preference-group .NB-preference {
+    display: block;
+    padding: 14px 12px;
+}
+
+.NB-mobile .NB-modal-preferences .NB-preference-group .NB-preference .NB-preference-options {
+    margin-top: 10px;
+}
+
+.NB-mobile .NB-pref-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* reader.css: on a phone the two Auto controls share one narrow row. */
+.NB-mobile .NB-theme-choices {
+    gap: 8px;
+}
+
+.NB-mobile .NB-theme-auto {
+    padding: 10px 10px 12px;
+}
+
+.NB-mobile .NB-theme-auto-sides {
+    gap: 10px;
+}
+
+.NB-mobile .NB-modal-preferences .NB-theme-auto .NB-theme-auto-option {
+    gap: 5px;
+    padding: 0 4px;
 }
 
 .NB-modal-preferences .NB-preference-feedorder label img {
@@ -28284,6 +28994,12 @@ h5.NB-classifier-section-header {
     overflow-y: auto !important;
 }
 
+/* reader.css: the down arrow stays on the title's line. Where a longer language's tabs leave no
+ * room beside them, the whole title moves under the tabs instead of leaving the arrow on its own. */
+.NB-modal-account .NB-modal-title {
+    white-space: nowrap;
+}
+
 .NB-modal-account .NB-modal-title .NB-icon {
     background: transparent url('/media/embed/icons/nouns/dialog-account.svg') no-repeat 0 0;
     background-size: 28px;
@@ -28434,15 +29150,13 @@ h5.NB-classifier-section-header {
     line-height: 1.5;
 }
 
-.NB-account-payments,
-.NB-account-usage-payments {
+.NB-account-payments {
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.NB-account-payments .NB-account-payment,
-.NB-account-usage-payments .NB-account-payment {
+.NB-account-payments .NB-account-payment {
     display: flex;
     align-items: center;
     list-style: none;
@@ -28451,54 +29165,45 @@ h5.NB-classifier-section-header {
     border-bottom: 1px solid #E0E0E0;
 }
 
-.NB-account-payments li:last-child,
-.NB-account-usage-payments li:last-child {
+.NB-account-payments li:last-child {
     border-bottom: none;
     margin-bottom: 0;
     padding-bottom: 0;
 }
 
-.NB-account-payments .NB-payments-loading,
-.NB-account-usage-payments .NB-payments-loading {
+.NB-account-payments .NB-payments-loading {
     padding: 0 0 0 20px;
     background: transparent url('/media/embed/reader/ring_spinner.svg') no-repeat left 3px top 3px;
     background-size: 16px;
 }
 
-.NB-account-payments .NB-account-payment-date,
-.NB-account-usage-payments .NB-account-payment-date {
+.NB-account-payments .NB-account-payment-date {
     width: 180px;
     font-weight: bold;
     flex-shrink: 0;
 }
 
-.NB-account-payments .NB-account-payment-amount,
-.NB-account-usage-payments .NB-account-payment-amount {
+.NB-account-payments .NB-account-payment-amount {
     width: 80px;
     flex-shrink: 0;
 }
 
-.NB-account-payments .NB-account-payment-provider,
-.NB-account-usage-payments .NB-account-payment-provider {
+.NB-account-payments .NB-account-payment-provider {
     width: 80px;
     flex-shrink: 0;
 }
 
-.NB-account-payments .NB-scheduled .NB-account-payment-provider,
-.NB-account-usage-payments .NB-scheduled .NB-account-payment-provider {
+.NB-account-payments .NB-scheduled .NB-account-payment-provider {
     color: darkgrey;
 }
 
 .NB-account-payments .NB-scheduled.NB-canceled .NB-account-payment-provider,
-.NB-account-payments .NB-refunded .NB-account-payment-amount,
-.NB-account-usage-payments .NB-scheduled.NB-canceled .NB-account-payment-provider,
-.NB-account-usage-payments .NB-refunded .NB-account-payment-amount {
+.NB-account-payments .NB-refunded .NB-account-payment-amount {
     text-decoration: line-through;
     color: darkred;
 }
 
-.NB-account-payments .NB-account-payment-invoice,
-.NB-account-usage-payments .NB-account-payment-invoice {
+.NB-account-payments .NB-account-payment-invoice {
     font-size: 11px;
     color: #707070;
     text-decoration: none;
@@ -28510,14 +29215,12 @@ h5.NB-classifier-section-header {
     align-items: center;
 }
 
-.NB-account-payments .NB-account-payment-invoice:hover,
-.NB-account-usage-payments .NB-account-payment-invoice:hover {
+.NB-account-payments .NB-account-payment-invoice:hover {
     background-color: #FAD961;
     color: #505050;
 }
 
-.NB-account-payments .NB-account-payment-invoice-icon,
-.NB-account-usage-payments .NB-account-payment-invoice-icon {
+.NB-account-payments .NB-account-payment-invoice-icon {
     display: inline-block;
     width: 12px;
     height: 12px;
@@ -28528,8 +29231,7 @@ h5.NB-classifier-section-header {
     margin-right: 4px;
 }
 
-.NB-account-payments .NB-account-payment-invoice:hover .NB-account-payment-invoice-icon,
-.NB-account-usage-payments .NB-account-payment-invoice:hover .NB-account-payment-invoice-icon {
+.NB-account-payments .NB-account-payment-invoice:hover .NB-account-payment-invoice-icon {
     opacity: 1;
 }
 
@@ -33624,11 +34326,15 @@ button.NB-static-card-altlink {
     margin-left: 8px;
 }
 
-/* Subscribed two-row layout in add site list view */
+/* Subscribed actions in the add site list view sit on one line, like the feed cards' (add_site_view.js
+   make_card_actions) */
 .NB-feed-badge-subscribed-actions.NB-feed-badge-actions-add-site {
-    flex-direction: column;
-    align-items: flex-end;
+    flex-direction: row;
+    align-items: center;
     gap: 6px;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
 }
 
 .NB-subscribed-badge {
@@ -34696,56 +35402,17 @@ button.NB-static-card-altlink {
     grid-template-columns: 1fr;
 }
 
-/* List view: use CSS Grid to place actions next to header */
-.NB-add-site-results-list .NB-add-site-card {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    grid-template-rows: auto auto;
-}
-
-.NB-add-site-results-list .NB-add-site-card-header {
-    grid-column: 1;
-    grid-row: 1;
-    align-items: flex-start;
-}
-
-.NB-add-site-results-list .NB-add-site-card-actions {
-    grid-column: 2;
-    grid-row: 1;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 4px;
-    margin-top: 0;
-    padding-top: 0;
+/* List view: render_feed_card puts the actions at the right end of the header, on one line */
+.NB-add-site-results-list .NB-add-site-card-header .NB-add-site-card-actions {
+    flex-shrink: 0;
+    margin: 0 0 0 12px;
+    padding: 0;
     border-top: none;
-    align-self: start;
-    margin-left: 12px;
 }
 
-.NB-add-site-results-list .NB-add-site-card-desc {
-    grid-column: 1 / -1;
-    grid-row: 2;
-}
-
-.NB-add-site-results-list .NB-add-site-card-stories {
-    grid-column: 1 / -1;
-}
-
-.NB-add-site-results-list .NB-add-site-card-actions-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.NB-add-site-results-list .NB-add-site-card-actions .NB-add-site-card-add-group {
-    margin-left: 0;
-    max-width: 260px;
-}
-
-.NB-add-site-results-list .NB-add-site-card-actions-subscribed {
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 6px;
+.NB-add-site-results-list .NB-add-site-card-header .NB-add-site-card-add-group {
+    flex: 0 1 auto;
+    width: 200px;
 }
 
 /* Grid Column Overrides - auto uses the base auto-fill rule above */
@@ -34765,12 +35432,13 @@ button.NB-static-card-altlink {
     grid-template-columns: repeat(4, 1fr);
 }
 
-/* Feed Card */
+/* Feed Card (add_site_view.js render_feed_card and make_source_card). The same colors and spacing as the
+   Search list's feed badges (.NB-trending-feed-badge), so a grid and a list read as one design. */
 .NB-add-site-card {
+    position: relative;
     background: #FFF;
-    border: 1px solid #E0E0E0;
-    border-radius: 12px;
-    padding: 16px;
+    border: 1px solid #E8E8E6;
+    border-radius: 10px;
     transition: border-color 0.15s ease, box-shadow 0.15s ease;
     display: flex;
     flex-direction: column;
@@ -34779,15 +35447,20 @@ button.NB-static-card-altlink {
 }
 
 .NB-add-site-card:hover {
-    border-color: #C0C0C0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: #D0D0CE;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.NB-add-site-card-top {
+    padding: 14px 16px 12px;
+    background: linear-gradient(180deg, #FCFCFC 0%, #F8F8F6 100%);
+    border-bottom: 1px solid #F0F0EE;
 }
 
 .NB-add-site-card-header {
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    margin-bottom: 12px;
 }
 
 .NB-add-site-card-icon {
@@ -34821,14 +35494,26 @@ button.NB-static-card-altlink {
     min-width: 0;
 }
 
+/* The title, and on Describe cards the web icon and the match label after it */
+.NB-add-site-card-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    margin-bottom: 2px;
+}
+
+/* A long title wraps to a second line rather than losing its end to the web icon and match label */
 .NB-add-site-card-title {
     font-size: 15px;
     font-weight: 600;
+    line-height: 1.3;
     color: #333;
-    margin-bottom: 4px;
+    min-width: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .NB-add-site-card-meta {
@@ -34842,7 +35527,7 @@ button.NB-static-card-altlink {
     align-items: center;
     gap: 6px;
     font-size: 11px;
-    margin-top: 4px;
+    margin-top: 3px;
 }
 
 .NB-freshness-dot {
@@ -34880,8 +35565,11 @@ button.NB-static-card-altlink {
     font-size: 13px;
     color: #666;
     line-height: 1.4;
-    flex: 1;
-    margin-bottom: 12px;
+    margin-top: 10px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
 }
 
 .NB-add-site-card-url {
@@ -34895,91 +35583,56 @@ button.NB-static-card-altlink {
     font-family: monospace;
 }
 
-/* Story Previews in Card */
+/* Stories in a card are the site's story title rows (add_site_view.js render_card_stories), edge to edge
+   like the Search list's. They take the card's spare height so the actions stay along the bottom. */
 .NB-add-site-card-stories {
-    background: #F8F8F8;
-    border-radius: 8px;
-    padding: 10px 12px;
-    margin-bottom: 12px;
+    flex: 1 1 auto;
 }
 
-.NB-add-site-card-story {
-    padding: 6px 0;
-    border-bottom: 1px solid #E8E8E8;
+.NB-add-site-card-stories .NB-story-titles {
+    margin: 0;
+    border: none;
 }
 
-.NB-add-site-card-story:last-child {
+.NB-add-site-card-stories .NB-story-title {
+    border-left: none;
+    border-right: none;
+}
+
+.NB-add-site-card-stories .NB-story-title:first-child {
+    border-top: none;
+}
+
+.NB-add-site-card-stories .NB-story-title:last-child {
     border-bottom: none;
-    padding-bottom: 0;
 }
 
-.NB-add-site-card-story:first-child {
-    padding-top: 0;
-}
-
-.NB-add-site-card-story-title {
-    font-size: 12px;
-    color: #555;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.NB-add-site-card-story-image {
-    width: 100%;
-    height: auto;
+/* In a grid card the thumbnail is a square at the top of its row, so a narrow card's wrapping title doesn't
+   stretch it into a tall strip */
+.NB-add-site-results-grid .NB-add-site-card-stories .NB-storytitles-story-image {
+    height: 78px;
     border-radius: 4px;
-    margin-bottom: 6px;
-    object-fit: cover;
 }
 
-.NB-add-site-card-story-image.NB-image-small {
-    width: 48px;
-    height: 48px;
-    float: left;
-    margin-right: 8px;
-    margin-bottom: 0;
+/* A feed without a favicon color (a site NewsBlur hasn't fetched yet) gets a quiet bar; story_title_view.js
+   color_feedbar sets the colored ones inline */
+.NB-add-site-card-stories .NB-storytitles-feed-border-inner,
+.NB-add-site-card-stories .NB-storytitles-feed-border-outer {
+    background-color: #E0E0DE;
 }
 
-.NB-add-site-card-story-image.NB-image-large {
-    max-height: 120px;
-}
-
-/* Story Content Preview */
-.NB-add-site-card-story-preview {
-    font-size: 11px;
-    color: #888;
-    line-height: 1.4;
-    margin-top: 4px;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-}
-
-.NB-add-site-card-story-preview.NB-preview-lines-1 {
-    -webkit-line-clamp: 1;
-}
-
-.NB-add-site-card-story-preview.NB-preview-lines-2 {
-    -webkit-line-clamp: 2;
-}
-
-.NB-add-site-card-story-preview.NB-preview-lines-3 {
-    -webkit-line-clamp: 3;
-}
-
-/* Card Actions */
-.NB-add-site-card-actions-row {
-    display: contents;
-}
-
+/* Card Actions: Try, Stats, then the folder picker and Add, on one line (add_site_view.js make_card_actions) */
 .NB-add-site-card-actions {
     display: flex;
     align-items: center;
     gap: 6px;
     margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid #F0F0F0;
+    padding: 10px 12px;
+    border-top: 1px solid #F0F0EE;
+}
+
+.NB-add-site-card-stories + .NB-add-site-card-actions {
+    margin-top: 0;
 }
 
 .NB-add-site-folder-select {
@@ -35007,7 +35660,8 @@ button.NB-static-card-altlink {
     gap: 0;
     margin-left: auto;
     min-width: 0;
-    flex: 0 1 auto;
+    flex: 1 1 auto;
+    max-width: 240px;
     background: #F0F0F0;
     border-radius: 6px;
     padding: 3px;
@@ -35034,9 +35688,13 @@ button.NB-static-card-altlink {
     font-size: 11px;
 }
 
-/* Subscribed Card Actions */
+/* Subscribed Card Actions: the badge on the left, Stats and Open on the right */
 .NB-add-site-card-actions-subscribed {
-    gap: 8px;
+    gap: 6px;
+}
+
+.NB-add-site-card-actions-subscribed .NB-subscribed-badge {
+    margin-right: auto;
 }
 
 .NB-add-site-subscribed-indicator {
@@ -37642,17 +38300,22 @@ button.NB-static-card-altlink {
 
 
 .NB-dark .NB-add-site-card {
-    background: #2A2A2A;
-    border-color: #3A3A3A;
+    background: #252D30;
+    border-color: #3A4245;
 }
 
 .NB-dark .NB-add-site-card:hover {
-    border-color: #555;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    border-color: #4A5255;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+.NB-dark .NB-add-site-card-top {
+    background: linear-gradient(180deg, #303739 0%, #282D30 100%);
+    border-bottom-color: #3A4245;
 }
 
 .NB-dark .NB-add-site-card-icon {
-    background: #3A3A3A;
+    background: #3A4245;
 }
 
 .NB-dark .NB-add-site-card-title {
@@ -37660,11 +38323,11 @@ button.NB-static-card-altlink {
 }
 
 .NB-dark .NB-add-site-card-meta {
-    color: #888;
+    color: #808080;
 }
 
 .NB-dark .NB-add-site-card-desc {
-    color: #AAA;
+    color: #909090;
 }
 
 .NB-dark .NB-add-site-card-url {
@@ -37672,24 +38335,8 @@ button.NB-static-card-altlink {
     color: #999;
 }
 
-.NB-dark .NB-add-site-card-stories {
-    background: #333;
-}
-
-.NB-dark .NB-add-site-card-story {
-    border-color: #444;
-}
-
-.NB-dark .NB-add-site-card-story-title {
-    color: #CCC;
-}
-
-.NB-dark .NB-add-site-card-story-preview {
-    color: #999;
-}
-
 .NB-dark .NB-add-site-card-actions {
-    border-color: #3A3A3A;
+    border-color: #3A4245;
 }
 
 .NB-dark .NB-add-site-card-add-group {
@@ -45062,6 +45709,17 @@ body.NB-no-animations .NB-story-title-search-input { transition: none; }
     margin-bottom: 14px;
 }
 
+/* reader_oauth_applications.js labels each application that stays paused until its owner has Premium Pro. */
+.NB-oauth-paused {
+    display: inline-block;
+    margin-inline-start: 8px;
+    padding: 1px 7px;
+    border-radius: 3px;
+    background: rgba(127, 127, 127, .18);
+    font-size: 11px;
+    vertical-align: 1px;
+}
+
 .NB-oauth-redirects {
     display: block;
     white-space: pre-wrap;
@@ -45088,5 +45746,570 @@ body.NB-no-animations .NB-story-title-search-input { transition: none; }
 @media (max-width: 700px) {
     .NB-oauth-metrics {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* ======================================
+   Describe tab (describe_feeds_view.js)
+   ====================================== */
+
+.NB-add-site-describe-tab {
+    padding-right: 0;
+}
+
+.NB-describe {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    min-height: 100%;
+    padding-right: 16px;
+}
+
+/* History rail */
+.NB-describe-rail {
+    flex: 0 0 240px;
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: calc(100vh - 120px);
+}
+
+.NB-describe-rail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4px 0 8px;
+}
+
+.NB-describe-rail-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8a8a8a;
+}
+
+.NB-describe-new-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #5C89C9;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.NB-describe-new-search:hover {
+    background: rgba(92, 137, 201, 0.12);
+}
+
+.NB-describe-new-search-plus {
+    font-size: 15px;
+    line-height: 1;
+}
+
+.NB-describe-history {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.NB-describe-history-empty {
+    font-size: 12px;
+    color: #999;
+    padding: 8px;
+    line-height: 1.4;
+}
+
+.NB-describe-history-item {
+    position: relative;
+    padding: 8px 26px 8px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.NB-describe-history-item:hover {
+    background: #F2F4F6;
+}
+
+.NB-describe-history-item.NB-active {
+    background: #FFF;
+    border-color: #D0D4D8;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.NB-describe-history-item.NB-deleting {
+    opacity: 0.4;
+}
+
+.NB-describe-history-prompt {
+    font-size: 13px;
+    line-height: 1.35;
+    color: #333;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.NB-describe-history-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #999;
+}
+
+.NB-describe-history-item.NB-running .NB-describe-history-count {
+    color: #5C89C9;
+}
+
+.NB-describe-history-delete {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
+    text-align: center;
+    border-radius: 50%;
+    color: #999;
+    font-size: 14px;
+    opacity: 0;
+    transition: opacity 0.12s ease;
+}
+
+.NB-describe-history-item:hover .NB-describe-history-delete {
+    opacity: 1;
+}
+
+.NB-describe-history-delete:hover {
+    background: #E6E6E6;
+    color: #333;
+}
+
+.NB-describe-usage {
+    font-size: 11px;
+    color: #999;
+    padding: 6px 8px;
+    border-top: 1px solid #E8E8E8;
+}
+
+/* Composer */
+.NB-describe-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.NB-describe-composer-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #FFF;
+    border: 2px solid #D0D4D8;
+    border-radius: 14px;
+    padding: 8px 8px 8px 14px;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.NB-describe-composer-box:focus-within {
+    border-color: #5C89C9;
+    box-shadow: 0 0 0 3px rgba(92, 137, 201, 0.15);
+}
+
+.NB-describe-composer-icon {
+    width: 20px;
+    height: 20px;
+    opacity: 0.55;
+    flex-shrink: 0;
+}
+
+.NB-describe-input {
+    flex: 1;
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    resize: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 15px;
+    line-height: 1.4;
+    color: #333;
+    padding: 11px 0;
+    height: 44px;
+    min-height: 44px;
+    max-height: 160px;
+    overflow-y: auto;
+}
+
+/* reader.css: a placeholder never grows the textarea (it is not part of scrollHeight), so it stays on
+   one line and ends in an ellipsis instead of wrapping into a clipped second line. */
+.NB-describe-input::placeholder {
+    color: #999;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.NB-describe-composer-box .NB-describe-submit {
+    flex-shrink: 0;
+    padding: 9px 16px;
+    font-size: 13px;
+}
+
+.NB-describe-composer-hint {
+    font-size: 12px;
+    color: #999;
+    margin: 8px 4px 0;
+    line-height: 1.4;
+}
+
+/* Status */
+.NB-describe-status {
+    background: #F6F7F9;
+    border: 1px solid #E4E7EB;
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.NB-describe-status.NB-hidden {
+    display: none;
+}
+
+.NB-describe-status.NB-error {
+    background: #FDF2F2;
+    border-color: #F1C2C2;
+}
+
+.NB-describe-status-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.NB-describe-status-message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+    min-width: 0;
+}
+
+.NB-describe-status-count {
+    font-weight: 500;
+    color: #777;
+    white-space: nowrap;
+}
+
+.NB-describe-status-count::before {
+    content: '\00b7';
+    margin-right: 8px;
+}
+
+.NB-describe-spinner {
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(92, 137, 201, 0.25);
+    border-top-color: #5C89C9;
+    border-radius: 50%;
+    flex-shrink: 0;
+    animation: NB-describe-spin 0.8s linear infinite;
+}
+
+@keyframes NB-describe-spin {
+    to { transform: rotate(360deg); }
+}
+
+.NB-describe-steps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.NB-describe-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #AAA;
+    padding: 3px 8px 3px 6px;
+    border-radius: 999px;
+    background: #FFF;
+    border: 1px solid #E4E7EB;
+}
+
+.NB-describe-step-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #D0D4D8;
+}
+
+.NB-describe-step.NB-done {
+    color: #3a7a1f;
+    border-color: #CFE5C4;
+}
+
+.NB-describe-step.NB-done .NB-describe-step-dot {
+    background: #5BA03A;
+}
+
+.NB-describe-step.NB-current {
+    color: #2F5F9E;
+    border-color: #A9C1E5;
+}
+
+.NB-describe-step.NB-current .NB-describe-step-dot {
+    background: #5C89C9;
+    box-shadow: 0 0 0 3px rgba(92, 137, 201, 0.2);
+    animation: NB-describe-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes NB-describe-pulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(92, 137, 201, 0.15); }
+    50% { box-shadow: 0 0 0 5px rgba(92, 137, 201, 0.3); }
+}
+
+.NB-describe-queries {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 12px;
+    color: #777;
+}
+
+.NB-describe-queries-label {
+    margin-right: 2px;
+}
+
+.NB-describe-query {
+    background: #FFF;
+    border: 1px solid #E4E7EB;
+    border-radius: 999px;
+    padding: 2px 9px;
+    color: #555;
+}
+
+.NB-describe-notice {
+    font-size: 12px;
+    color: #9A6A0B;
+}
+
+.NB-describe-usage-message {
+    font-size: 12px;
+    color: #777;
+}
+
+/* Results */
+.NB-describe-body {
+    min-height: 120px;
+}
+
+.NB-describe-loading {
+    padding: 32px;
+    text-align: center;
+    color: #999;
+    font-size: 14px;
+}
+
+.NB-describe-card {
+    transition: opacity 0.3s ease, transform 0.3s ease, border-color 0.3s ease;
+}
+
+.NB-describe-card-new {
+    animation: NB-describe-card-in 0.5s ease;
+}
+
+@keyframes NB-describe-card-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.NB-describe-card-removed {
+    opacity: 0;
+    transform: scale(0.97);
+}
+
+/* Describe result cards (describe_feeds_view.js make_card): how well a feed matches follows its freshness
+   date, past a middot; the judge's reason leads, then the feed's own tagline, smaller. */
+.NB-add-site-card-freshness .NB-middot {
+    color: #BBB;
+}
+
+.NB-describe-match {
+    color: #888;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.NB-describe-match-pending {
+    color: #8A9BB3;
+    font-weight: 500;
+    animation: NB-describe-fade 1.4s ease-in-out infinite;
+}
+
+@keyframes NB-describe-fade {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+.NB-describe-web-icon {
+    width: 13px;
+    height: 13px;
+    margin-top: 4px;
+    flex-shrink: 0;
+    opacity: 0.5;
+}
+
+.NB-describe-reason {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #333;
+}
+
+.NB-describe-reason-pending {
+    color: #999;
+    font-style: italic;
+}
+
+.NB-describe-reason + .NB-add-site-card-desc {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #8A8A8A;
+}
+
+/* Empty state and upgrade */
+.NB-describe-empty {
+    padding: 8px 0 24px;
+}
+
+.NB-describe-empty-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8a8a8a;
+    margin: 0 4px 10px;
+}
+
+/* reader.css: two columns of examples where the tab is wide enough, one where it is not. */
+.NB-describe-examples {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 8px;
+}
+
+.NB-describe-example {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #FFF;
+    border: 1px solid #E0E0E0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #333;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.NB-describe-example:hover {
+    border-color: #5C89C9;
+    box-shadow: 0 2px 8px rgba(92, 137, 201, 0.15);
+}
+
+.NB-describe-example-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.6;
+}
+
+.NB-describe-upgrade-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 40px 24px;
+    background: #FFF;
+    border: 1px solid #E0E0E0;
+    border-radius: 14px;
+}
+
+.NB-describe-upgrade-icon {
+    width: 32px;
+    height: 32px;
+    opacity: 0.6;
+}
+
+.NB-describe-upgrade-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: #333;
+}
+
+.NB-describe-upgrade-desc {
+    font-size: 14px;
+    color: #666;
+    max-width: 420px;
+    line-height: 1.5;
+}
+
+/* Add-feed popover: "Find feeds about ..." row (reader_add_feed.js) */
+.NB-autocomplete-describe {
+    background: #F3F7FD;
+}
+
+.NB-autocomplete-describe .NB-add-autocomplete-title {
+    color: #2F5F9E;
+}
+
+.NB-autocomplete-describe-icon {
+    opacity: 0.7;
+    padding: 2px;
+    box-sizing: border-box;
+}
+
+@media (max-width: 900px) {
+    .NB-describe {
+        flex-direction: column;
+    }
+
+    .NB-describe-rail {
+        flex: 0 0 auto;
+        width: 100%;
+        position: static;
+        max-height: none;
+    }
+
+    .NB-describe-history {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .NB-describe-history-item {
+        flex: 1 1 200px;
     }
 }

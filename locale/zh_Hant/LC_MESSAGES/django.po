@@ -119,6 +119,16 @@ msgid_plural "%(count)s days"
 msgstr[0] "%(count)s 天"
 
 #, python-format
+msgid "%(count)s hour"
+msgid_plural "%(count)s hours"
+msgstr[0] "%(count)s 小時"
+
+#, python-format
+msgid "%(count)s minute"
+msgid_plural "%(count)s minutes"
+msgstr[0] "%(count)s 分鐘"
+
+#, python-format
 msgid "%(count)s month"
 msgid_plural "%(count)s months"
 msgstr[0] "%(count)s 個月"
@@ -341,11 +351,17 @@ msgstr "1,024 個網站、全文搜尋、新聞流、已儲存的文章標籤和
 msgid "1,024 sites, search, text view, river of news"
 msgstr "1,024 個網站、搜尋、文字檢視、新聞流"
 
+msgid "10,000 credits a month for natural language classifiers"
+msgstr "自然語言分類器每月 10,000 點數"
+
 msgid "100 feeds"
 msgstr "100 個訂閱來源"
 
 msgid "100 sources, 3 feeds"
 msgstr "100 個來源，3 個訂閱來源"
+
+msgid "100,000 credits a month for natural language classifiers"
+msgstr "自然語言分類器每月 100,000 點數"
 
 msgid "12 sites"
 msgstr "12 個網站"
@@ -949,6 +965,32 @@ msgstr "詢問封存助理 AI"
 msgid "Ask the community or try NewsBlur for yourself."
 msgstr "向社群提問，或親自試試 NewsBlur。"
 
+#, python-format
+msgid ""
+"At the pace they've been running, this month would use about %(credits_text)s credit. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about $%(forecast_overage)s this month. You "
+"can set a monthly limit so it never costs more than you want."
+msgid_plural ""
+"At the pace they've been running, this month would use about %(credits_text)s credits. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about $%(forecast_overage)s this month. You "
+"can set a monthly limit so it never costs more than you want."
+msgstr[0] ""
+"依照目前的使用速度，本月預計會使用約 %(credits_text)s 點。啟用用量計費後，超出方案額度的部分每 1,000 點需付 1 美分，本月預計約需 "
+"$%(forecast_overage)s。你可以設定每月上限，避免費用超出預算。"
+
+#, python-format
+msgid ""
+"At the pace they've been running, this month would use about %(credits_text)s credit. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about <b>$%(forecast_overage)s</b> this "
+"month. You can set a monthly limit so it never costs more than you want."
+msgid_plural ""
+"At the pace they've been running, this month would use about %(credits_text)s credits. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about <b>$%(forecast_overage)s</b> this "
+"month. You can set a monthly limit so it never costs more than you want."
+msgstr[0] ""
+"依照目前的使用速度，本月預計會使用約 %(credits_text)s 點。啟用用量計費後，超出方案額度的部分每 1,000 點需付 1 美分，本月預計約需 "
+"<b>$%(forecast_overage)s</b>。你可以設定每月上限，避免費用超出預算。"
+
 msgid "Authentication uses OAuth 2.0 &mdash; your client will handle the flow automatically."
 msgstr "驗證使用 OAuth 2.0 &mdash; 你的用戶端會自動處理流程。"
 
@@ -1213,6 +1255,10 @@ msgstr "最便宜的付費方案"
 msgid "Check the FAQ"
 msgstr "查看常見問題"
 
+#, python-format
+msgid "Checking %(site)s for a feed"
+msgstr "正在檢查 %(site)s 是否為訂閱來源"
+
 msgid "Chief Morale Officer"
 msgstr "首席士氣官"
 
@@ -1425,6 +1471,9 @@ msgstr "無法儲存文章，找不到該文章"
 msgid "Could not unsave story, not found"
 msgstr "找不到文章，無法取消儲存"
 
+msgid "Couldn't reach Stripe to charge what's due. Please try again."
+msgstr "無法連線至 Stripe 收取到期款項。請再試一次。"
+
 msgid "Couldn't reach Stripe. Please try again."
 msgstr "無法連線至 Stripe。請再試一次。"
 
@@ -1463,6 +1512,9 @@ msgstr "建立 OAuth 應用程式需要 NewsBlur Premium Pro。"
 
 msgid "Credit/debit cards via Stripe and PayPal."
 msgstr "透過 Stripe 和 PayPal 使用信用卡／金融卡付款。"
+
+msgid "Credits"
+msgstr "額度"
 
 msgid "Crisp"
 msgstr "清晰"
@@ -1574,8 +1626,27 @@ msgstr "預設"
 msgid "Delete"
 msgstr "刪除"
 
+msgid ""
+"Describe what to focus on or hide in plain language, for a story's text or its images. Natural language "
+"classifiers score stories just like the intelligence trainer. A credit is about one story through a text "
+"classifier, and an image classifier uses about 10 credits a story. Usage billing keeps filters running past"
+" your credits at 1 cent per 1,000 credits."
+msgstr ""
+"用淺白的語言描述你想在文章文字或圖片中聚焦或隱藏的內容。自然語言分類器會像智慧訓練器一樣為文章評分。文字分類器每分析一篇文章約使用 1 點額度，圖片分類器每篇文章約使用 10 "
+"點額度。用量計費會在額度用完後繼續執行篩選器，每 1,000 點額度收取 1 美分。"
+
+msgid "Describe what you'd like to read in a few words."
+msgstr "用幾個字描述你想看的內容。"
+
+msgid "Describing the feeds you want is a Premium Archive feature. Upgrade to search by description."
+msgstr "描述你想要的訂閱來源是 Premium Archive 功能。升級即可依描述搜尋。"
+
 msgid "Description"
 msgstr "說明"
+
+#, python-format
+msgid "Descriptions are limited to %(limit)d characters"
+msgstr "描述最多可輸入 %(limit)d 個字元"
 
 msgid "Developer"
 msgstr "開發者"
@@ -2092,6 +2163,9 @@ msgstr "焦點"
 msgid "Focus/hide with color indicators"
 msgstr "以顏色指示焦點／隱藏"
 
+msgid "Folder moved, but some training rules may still use its old location."
+msgstr "資料夾已移動，但部分訓練規則可能仍指向原本的位置。"
+
 msgid "Folder title and photo required"
 msgstr "必須提供資料夾標題和照片"
 
@@ -2466,6 +2540,10 @@ msgstr "知道了！<br>電子郵件應會在幾分鐘內寄出。"
 msgid "Graceful iFrame Busting"
 msgstr "優雅地解除 iFrame 限制"
 
+msgctxt "theme"
+msgid "Gray"
+msgstr "灰色"
+
 #, python-format
 msgid "Great news, %(username)s!"
 msgstr "好消息，%(username)s！"
@@ -2831,6 +2909,9 @@ msgstr "feed_id 無效"
 msgid "Invalid feed_id."
 msgstr "feed_id 無效。"
 
+msgid "Invalid folder path. Please choose the folder again."
+msgstr "資料夾路徑無效。請重新選擇資料夾。"
+
 msgid "Invalid gift tier."
 msgstr "禮物方案層級無效。"
 
@@ -2905,6 +2986,10 @@ msgid_plural ""
 msgstr[0] ""
 "距離你上次造訪 NewsBlur 已經過了 %(counter)s 個月。這段時間改變了許多。我們剛推出全面重新設計的版本，加入分享文章（Blurblog）功能，以及原生 iOS／Android "
 "App。如果你懷念舊版 Google Reader 的功能，一定會喜歡全新的 NewsBlur。"
+
+#, python-format
+msgid "Judging %(count)s feeds against your description"
+msgstr "正在根據你的描述評估 %(count)s 個訂閱來源"
 
 #, python-format
 msgid "Just go to <a href=\"https://%(domain)s/?next=opml\">Manage NewsBlur > Import or upload sites</a>."
@@ -2993,9 +3078,9 @@ msgid ""
 msgstr "「聆聽」會從網站擷取完整文章並朗讀，略過圖片、圖說、程式碼和表格。"
 
 msgid ""
-"Listen is included with Premium Archive ($99/year) and Premium Pro. On other plans you can hear a 30 second"
-" preview of a few stories a day."
-msgstr "Premium Archive（每年 $99）和 Premium Pro 方案包含「聆聽」功能。其他方案每天可試聽幾篇文章的 30 秒預覽。"
+"Listen is included with Premium Archive ($99/year) and Premium Pro. On other plans you can hear the first "
+"60 seconds of any story."
+msgstr "Premium Archive（每年 99 美元）和 Premium Pro 皆包含 Listen。其他方案可聆聽任何文章的前 60 秒。"
 
 msgid "Listen on the web, iPad, iPhone, and Android"
 msgstr "在網頁、iPad、iPhone 和 Android 上使用「聆聽」"
@@ -3003,8 +3088,8 @@ msgstr "在網頁、iPad、iPhone 和 Android 上使用「聆聽」"
 msgid "Listen playing on a MacBook, an iPad, an iPhone, and an Android phone"
 msgstr "「聆聽」正在 MacBook、iPad、iPhone 和 Android 手機上播放"
 
-msgid "Listen to 1 hour of stories read aloud a week"
-msgstr "每週聆聽朗讀文章最多 1 小時"
+msgid "Listen to 1 hour of stories read aloud a month"
+msgstr "每月可聆聽 1 小時的文章朗讀"
 
 msgid "Listen to 10 hours of stories read aloud a week"
 msgstr "每週聆聽朗讀文章最多 10 小時"
@@ -3214,6 +3299,9 @@ msgstr "缺少 story_hash"
 msgid "Missing story_hash."
 msgstr "缺少 story_hash。"
 
+msgid "Missing token."
+msgstr "缺少權杖。"
+
 msgid "Missing username."
 msgstr "缺少使用者名稱。"
 
@@ -3304,8 +3392,11 @@ msgstr "原生 iOS 與 Android 應用程式"
 msgid "Native on Android"
 msgstr "Android 原生應用程式"
 
-msgid "Natural language text and image classifiers"
-msgstr "自然語言文字與圖像分類器"
+msgid "Natural language classifiers aren't available on this server"
+msgstr "此伺服器不支援自然語言分類器"
+
+msgid "Natural language text and image classifiers, with 100 credits a month"
+msgstr "自然語言文字與圖片分類器，每月 100 點數"
 
 msgid "Navigate everything without touching the mouse"
 msgstr "不碰滑鼠也能瀏覽所有內容"
@@ -3947,6 +4038,9 @@ msgstr "只有 1.9%% 的 Widgetsmith 使用者會使用顯示縮放 &mdash; 遠�
 msgid "Only premium users can share multiple stories per day from the same site."
 msgstr "只有付費會員才能每天分享同一網站的多篇文章。"
 
+msgid "Only staff can see or reset another account's listening."
+msgstr "只有管理人員能查看或重設其他帳戶的聆聽時數。"
+
 msgid "Open NewsBlur to register your application."
 msgstr "開啟 NewsBlur 以註冊你的應用程式。"
 
@@ -4158,6 +4252,9 @@ msgstr "Premium Archive（每年 $99）提供永久封存並可搜尋的所有�
 msgid "Premium Archive - NewsBlur Pricing"
 msgstr "Premium Archive - NewsBlur 價格"
 
+msgid "Premium Archive Extra"
+msgstr "Premium Archive Extra"
+
 msgid "Premium Archive keeps every story from every site you follow, forever. You get everything in Premium, plus:"
 msgstr "Premium Archive 會永久保留你追蹤的每個網站上的所有文章。你可享有 Premium 的所有功能，另外還有："
 
@@ -4174,8 +4271,8 @@ msgid "Premium Archive subscription"
 msgstr "Premium Archive 訂閱"
 
 #, python-format
-msgid "Premium Archive unlocks full stories read aloud, up to %(limit)s a week."
-msgstr "Premium Archive 可解鎖完整文章朗讀，每週最多 %(limit)s。"
+msgid "Premium Archive unlocks full stories read aloud, up to %(limit)s a month."
+msgstr "Premium Archive 可解鎖完整文章朗讀，每月最多 %(limit)s。"
 
 msgid "Premium Pro"
 msgstr "Premium Pro"
@@ -4353,6 +4450,9 @@ msgstr "具智慧訓練功能的 RSS 閱讀器"
 msgid "RSS/Atom only"
 msgstr "僅限 RSS/Atom"
 
+msgid "Raise or remove the limit"
+msgstr "提高或移除上限"
+
 msgid "Re-analyzing page"
 msgstr "正在重新分析頁面"
 
@@ -4453,6 +4553,9 @@ msgstr "和朋友一起閱讀新聞更有趣。在你的公開 Blurblog 分享�
 
 msgid "Reading stories across folders with River of News"
 msgstr "使用新聞流瀏覽各資料夾中的文章"
+
+msgid "Reading your description"
+msgstr "正在讀取你的描述"
 
 msgid ""
 "Readwise Reader is an all-in-one reading app that combines RSS feeds, read-later articles, PDFs, EPUBs, and"
@@ -4813,6 +4916,12 @@ msgstr "搜尋你的瀏覽閱讀封存"
 msgid "Search your entire archive with full-text search"
 msgstr "使用全文搜尋搜尋整個封存庫"
 
+msgid "Searching NewsBlur's feeds"
+msgstr "正在搜尋 NewsBlur 的訂閱來源"
+
+msgid "Searching the web for feeds NewsBlur hasn't seen"
+msgstr "正在網路上搜尋 NewsBlur 尚未看過的訂閱來源"
+
 msgid "Searching your sites and saved stories"
 msgstr "搜尋你的網站和已儲存的文章"
 
@@ -5077,6 +5186,9 @@ msgstr "已有其他人使用此電子郵件地址。"
 msgid "Someone is already using that username."
 msgstr "此使用者名稱已有人使用。"
 
+msgid "Something went wrong while searching. Please try again."
+msgstr "搜尋時發生問題。請再試一次。"
+
 msgid "Something went wrong..."
 msgstr "發生錯誤……"
 
@@ -5180,6 +5292,9 @@ msgid ""
 "Stories pushed as they publish with real-time notifications. Pro users get all feeds fetched every 5-15 "
 "minutes for breaking news."
 msgstr "文章發布時即時推送並發送通知。Pro 方案會每 5 到 15 分鐘擷取所有訂閱來源，掌握突發新聞。"
+
+msgid "Stories your classifiers already scored keep their scores, and the rest of your training keeps working."
+msgstr "分類器已評分的文章會保留原有分數，其他訓練內容也會繼續生效。"
 
 msgid "Story"
 msgstr "文章"
@@ -5288,6 +5403,15 @@ msgstr "不到一分鐘即可切換"
 msgid "Switch to this Credit Card"
 msgstr "切換至這張信用卡"
 
+msgid "Switched to Premium"
+msgstr "已切換至 Premium"
+
+msgid "Switched to Premium Archive"
+msgstr "已切換至 Premium Archive"
+
+msgid "Switched to Premium Archive Extra"
+msgstr "已切換至 Premium Archive Extra"
+
 msgctxt "notification email classifier match"
 msgid "Tag"
 msgstr "標籤"
@@ -5360,6 +5484,9 @@ msgstr "感謝你訂閱 NewsBlur"
 msgid "Thank you for subscribing to NewsBlur Premium Archive"
 msgstr "感謝你訂閱 NewsBlur Premium Archive"
 
+msgid "Thank you for subscribing to NewsBlur Premium Archive Extra"
+msgstr "感謝你訂閱 NewsBlur Premium Archive Extra"
+
 msgid "Thank you for subscribing to NewsBlur Premium Pro"
 msgstr "感謝你訂閱 NewsBlur Premium Pro"
 
@@ -5393,11 +5520,23 @@ msgstr "感謝你試用 NewsBlur！希望 NewsBlur 能讓你的日常閱讀更�
 msgid "Thanks!"
 msgstr "謝謝！"
 
+msgid "That account doesn't exist."
+msgstr "這個帳戶不存在。"
+
+msgid "That folder has changed. Refresh your feeds and choose it again."
+msgstr "此資料夾已變更。請重新整理訂閱來源，再重新選擇此資料夾。"
+
 msgid "That item isn't playing"
 msgstr "該項目目前未播放"
 
 msgid "That part of the story doesn't exist."
 msgstr "文章的這個部分不存在。"
+
+msgid "That search is no longer in your history."
+msgstr "這筆搜尋已不在你的記錄中。"
+
+msgid "That search is still running. Wait for it to finish first."
+msgstr "該搜尋仍在執行中。請先等它完成。"
 
 msgid "That story has been removed from the feed, no need to mark it unread."
 msgstr "這篇文章已從訂閱來源中移除，無需標記為未讀。"
@@ -5526,6 +5665,12 @@ msgstr "此 OAuth 應用程式的擁有者必須訂閱使用中的 NewsBlur Prem
 msgid "The same as regular feeds. Premium and Pro users get faster update frequencies."
 msgstr "與一般訂閱來源相同。Premium 和 Pro 使用者可享有更頻繁的更新。"
 
+msgid "The search couldn't reach the services it relies on. Please try again."
+msgstr "搜尋無法連線至所需的服務。請再試一次。"
+
+msgid "The search ran out of time, so this is what was found so far."
+msgstr "搜尋逾時了，以下是目前找到的結果。"
+
 msgid "The shared comment cannot be found."
 msgstr "找不到這則分享的留言。"
 
@@ -5626,8 +5771,14 @@ msgstr "這是一個為你打造、可自行自訂的個人網站。你也可以
 msgid "This is already an RSS feed. Subscribing directly."
 msgstr "這已是 RSS 訂閱來源，正在直接訂閱。"
 
+msgid "This is taking longer than usual. Your account will be upgraded as soon as your payment is confirmed."
+msgstr "處理時間比平常久。確認付款後，就會立即升級你的帳戶。"
+
 msgid "This payment has been refunded."
 msgstr "此筆付款已退款。"
+
+msgid "This search stopped before it finished. Search again to retry."
+msgstr "這次搜尋尚未完成就已停止。請重新搜尋以重試。"
 
 msgid "This story has no text to read aloud."
 msgstr "這篇文章沒有可朗讀的文字。"
@@ -5797,6 +5948,12 @@ msgstr "免費試用"
 msgid "Try out NewsBlur"
 msgstr "試用 NewsBlur"
 
+msgid "Turn on usage billing"
+msgstr "啟用用量計費"
+
+msgid "Turn on usage billing:"
+msgstr "啟用用量計費："
+
 msgid ""
 "Two different philosophies: NewsBlur is a dedicated RSS reader with intelligence training. Readwise Reader "
 "combines RSS, read-later, and highlights in one app."
@@ -5901,12 +6058,6 @@ msgstr "升級為付費訂閱，即可每天透過電子郵件傳送多篇文章
 
 msgid "Upgrade to premium archive"
 msgstr "升級至 Premium Archive"
-
-msgid "Usage billing not enabled"
-msgstr "未啟用用量計費"
-
-msgid "Usage billing required for AI classifiers"
-msgstr "AI 分類器需使用量計費"
 
 msgid "Usage-based billing isn't available right now."
 msgstr "目前無法使用依用量計費。"
@@ -6016,6 +6167,10 @@ msgstr "想解鎖更多功能嗎？"
 
 msgid "Warm"
 msgstr "溫暖"
+
+msgctxt "theme"
+msgid "Warm"
+msgstr "暖色"
 
 msgid "Warren Robinett wrote a BASIC interpreter in 64 bytes of RAM. Max 9 lines, 64 symbols, integers 0&ndash;99."
 msgstr "Warren Robinett 用 64 位元組 RAM 寫出了 BASIC 解譯器。最多 9 行、64 個符號，整數範圍為 0&ndash;99。"
@@ -6264,11 +6419,6 @@ msgid "Works with social media profiles, job boards, product pages, and more"
 msgstr "適用於社群媒體個人檔案、求職網站、產品頁面等"
 
 msgid ""
-"Write natural language prompts to filter stories by content or images. Natural language classifiers score "
-"stories just like the intelligence trainer, with usage-based billing."
-msgstr "撰寫自然語言提示，依文章內容或圖片篩選文章。自然語言分類器會像智慧訓練器一樣為文章評分，並按使用量計費。"
-
-msgid ""
 "Write regex patterns that match against titles, body text, and URLs. Precise, powerful filtering for "
 "professionals."
 msgstr "撰寫可比對標題、內文和網址的正規表示式。為專業人士提供精準且強大的篩選功能。"
@@ -6393,6 +6543,9 @@ msgstr "昨天，%(date)s %(time)s"
 msgid "Yesterday, %(time)s"
 msgstr "昨天，%(time)s"
 
+msgid "You already have a search running. Wait for it to finish first."
+msgstr "你已有搜尋正在執行。請先等它完成。"
+
 #, python-format
 msgid "You and %(username)s both follow %(counter)s person:"
 msgid_plural "You and %(username)s both follow %(counter)s people:"
@@ -6441,6 +6594,9 @@ msgstr "你可以造訪這個連結來變更密碼："
 msgid "You can only send %(count)s story per day by email."
 msgid_plural "You can only send %(count)s stories per day by email."
 msgstr[0] "你每天只能透過電子郵件傳送 %(count)s 篇文章。"
+
+msgid "You can raise or remove the limit in your account:"
+msgstr "你可以在帳戶中提高或移除上限："
 
 msgid "You can re-upload the attached file to NewsBlur and get all of your sites back."
 msgstr "你可以將附加的檔案重新上傳至 NewsBlur，找回所有網站。"
@@ -6721,26 +6877,54 @@ msgstr "為了感謝你向他人推薦 NewsBlur，你獲得了 <b>%(credit_text)
 
 #, python-format
 msgid ""
-"You've listened to %(limit)s of stories this week. Listening resets on %(day)s, or upgrade to Premium Pro "
+"You've listened to %(limit)s of stories this month. Listening resets on %(day)s, or switch to Premium "
+"Archive Extra for %(extra_limit)s a month."
+msgstr "你本月已聆聽 %(limit)s 篇文章。聆聽額度將於 %(day)s 重設，或改用 Premium Archive Extra，每月可聆聽 %(extra_limit)s。"
+
+#, python-format
+msgid ""
+"You've listened to %(limit)s of stories this month. Listening resets on %(day)s, or upgrade to Premium Pro "
 "for %(pro_limit)s a week."
-msgstr "你本週已聆聽 %(limit)s 篇文章。聆聽時間將於 %(day)s 重設，或升級至 Premium Pro，每週可聆聽 %(pro_limit)s。"
+msgstr "你本月已聆聽 %(limit)s 篇文章。聆聽時數會在 %(day)s 重設，或升級至 Premium Pro，每週只需 %(pro_limit)s。"
 
 #, python-format
 msgid "You've listened to %(limit)s of stories this week. Listening resets on %(day)s."
 msgstr "你本週已聆聽 %(limit)s 篇文章。聆聽時間將於 %(day)s 重設。"
 
+msgid ""
+"You've played all of today's story previews. They come back at midnight, or upgrade to Premium Archive to "
+"listen to full stories."
+msgstr "你今天已播放完所有文章預覽。午夜後會恢復，或升級至 Premium Archive 聆聽完整文章。"
+
 msgid "You've played all your voice previews for today. They reset at midnight."
 msgstr "你今天已用完所有語音預覽次數。次數會在午夜重設。"
-
-#, python-format
-msgid "You've previewed %(count)d story today. Upgrade to Premium Archive to listen to full stories."
-msgid_plural "You've previewed %(count)d stories today. Upgrade to Premium Archive to listen to full stories."
-msgstr[0] "你今天已預覽 %(count)d 篇文章。升級至 Premium Archive，即可聆聽完整文章。"
 
 msgid ""
 "You've recently been on NewsBlur, so maybe you didn't mean to transition back to the free account? Maybe "
 "you just need to renew your premium account. Let's help you do that."
 msgstr "你最近使用過 NewsBlur，所以你可能不是有意要轉回免費帳戶？也許你只需要續訂進階帳戶。我們來幫你處理。"
+
+#, python-format
+msgid "You've used all %(limit)s Describe searches today. Your limit resets in %(time)s."
+msgstr "你今天已用完 %(limit)s 次描述搜尋額度。額度將於 %(time)s 重設。"
+
+#, python-format
+msgid ""
+"You've used today's %(count)s free natural language classifier test. It resets at midnight, and your "
+"credits reset on the 1st."
+msgid_plural ""
+"You've used today's %(count)s free natural language classifier tests. They reset at midnight, and your "
+"credits reset on the 1st."
+msgstr[0] "你今天已使用 %(count)s 次免費自然語言分類器測試。測試次數會在午夜重設，點數則會在每月 1 日重設。"
+
+#, python-format
+msgid ""
+"You've used today's %(count)s free natural language classifier test. It resets at midnight. Premium "
+"includes monthly credits that run your classifiers on every new story."
+msgid_plural ""
+"You've used today's %(count)s free natural language classifier tests. They reset at midnight. Premium "
+"includes monthly credits that run your classifiers on every new story."
+msgstr[0] "你已用完今天的 %(count)s 次免費自然語言分類器測試。測試次數會在午夜重設。Premium 每月提供點數，讓分類器為每篇新文章評分。"
 
 msgid "YouTube search request failed."
 msgstr "YouTube 搜尋請求失敗。"
@@ -6815,6 +6999,9 @@ msgid ""
 "<b>$36/year</b>."
 msgstr "你的帳戶現在已改用免費方案，部分功能會受到限制。只要每年 <b>$36</b>，就能再次解鎖所有功能。"
 
+msgid "Your account is ready. Taking you to NewsBlur..."
+msgstr "你的帳戶已準備就緒。正在帶你前往 NewsBlur…"
+
 msgid ""
 "Your account reverts to the free tier. You keep all your feeds (up to 64), training, and saved stories. No "
 "data is deleted. Upgrade again anytime and everything is restored."
@@ -6874,6 +7061,42 @@ msgstr "禮物代碼長度應為 12 個字元。"
 
 msgid "Your inbox stays clean"
 msgstr "讓收件匣保持整潔"
+
+#, python-format
+msgid ""
+"Your natural language classifiers reached the $%(monthly_limit)s monthly limit you set for usage billing, "
+"so they've stopped scoring new stories. They start again on %(date)s."
+msgstr "你的自然語言分類器已達到你設定的 $%(monthly_limit)s 每月使用費用上限，因此已停止為新文章評分。分類器會在 %(date)s 重新啟動。"
+
+#, python-format
+msgid ""
+"Your natural language classifiers reached the <b>$%(monthly_limit)s</b> monthly limit you set for usage "
+"billing, so they've stopped scoring new stories. They start again on <b>%(date)s</b>."
+msgstr "你的自然語言分類器已達到你設定的每月使用費用上限 <b>$%(monthly_limit)s</b>，因此已停止為新文章評分。分類器會在 <b>%(date)s</b> 重新啟動。"
+
+msgid "Your natural language classifiers reached your monthly limit"
+msgstr "你的自然語言分類器已達到每月上限"
+
+#, python-format
+msgid ""
+"Your natural language classifiers used this month's %(included_text)s credit, so they've stopped scoring "
+"new stories. They start again on %(date)s, when your credits reset."
+msgid_plural ""
+"Your natural language classifiers used all %(included_text)s of this month's credits, so they've stopped "
+"scoring new stories. They start again on %(date)s, when your credits reset."
+msgstr[0] "你的自然語言分類器已用完本月的 %(included_text)s 點，因此已停止為新文章評分。分類器會在 %(date)s 重新開始，屆時點數也會重設。"
+
+#, python-format
+msgid ""
+"Your natural language classifiers used this month's <b>%(included_text)s</b> Credit, so they've stopped "
+"scoring new stories. They start again on <b>%(date)s</b>, when your credits reset."
+msgid_plural ""
+"Your natural language classifiers used all <b>%(included_text)s</b> of this month's credits, so they've "
+"stopped scoring new stories. They start again on <b>%(date)s</b>, when your credits reset."
+msgstr[0] "你的自然語言分類器已用完本月的 <b>%(included_text)s</b> 額度，因此已停止為新文章評分。額度將於 <b>%(date)s</b> 重設時恢復運作。"
+
+msgid "Your natural language classifiers used this month's credits"
+msgstr "你的自然語言分類器已用完本月點數"
 
 msgid "Your new password"
 msgstr "新密碼"

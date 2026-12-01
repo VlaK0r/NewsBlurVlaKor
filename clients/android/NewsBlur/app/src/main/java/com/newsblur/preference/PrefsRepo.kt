@@ -13,6 +13,8 @@ import android.util.Log
 import androidx.annotation.WorkerThread
 import androidx.core.content.FileProvider
 import androidx.core.content.edit
+import com.google.gson.Gson
+import com.google.gson.JsonParseException
 import com.newsblur.BuildConfig
 import com.newsblur.NbApplication
 import com.newsblur.activity.LoginActivity
@@ -20,6 +22,8 @@ import com.newsblur.database.BlurDatabaseHelper
 import com.newsblur.domain.UserDetails
 import com.newsblur.listen.ListenManager
 import com.newsblur.network.APIConstants
+import com.newsblur.network.domain.AiCredits
+import com.newsblur.push.PushMessaging
 import com.newsblur.service.SubscriptionSyncService
 import com.newsblur.realtime.RealtimeUpdates
 import com.newsblur.service.SyncService
@@ -50,7 +54,6 @@ import com.newsblur.util.StoryOrder
 import com.newsblur.util.ThemeAppearance
 import com.newsblur.util.ThemeMode
 import com.newsblur.util.ThumbnailStyle
-import com.newsblur.util.UsageBillingState
 import com.newsblur.util.VolumeKeyNavigation
 import com.newsblur.util.WidgetBackground
 import com.newsblur.widget.WidgetUtils.disableWidgetUpdate
@@ -222,6 +225,9 @@ class PrefsRepo(
         SubscriptionSyncService.cancel(context)
 
         NotificationUtils.clear(context)
+
+        // PrefsRepo.kt forgets this device's push token so the signed-out account's stories stop arriving here.
+        PushMessaging.forgetDevice(context)
 
         // PrefsRepo.kt retains only onboarding history across logout, never account data or credentials.
         val onboardingHistory = prefs.all.filterKeys { it == "last_auth_provider" || it.startsWith("onboarding_complete_") }
@@ -997,6 +1003,9 @@ class PrefsRepo(
 
     fun isEnableNotifications() = prefs.getBoolean(PrefConstants.ENABLE_NOTIFICATIONS, false)
 
+    /** DeviceNotifications.kt only prompts a device whose Enable notifications switch was never set, on or off. */
+    fun hasNotificationsChoice() = prefs.contains(PrefConstants.ENABLE_NOTIFICATIONS)
+
     // PrefsRepo.kt reads the synced show_sideoption_ask_ai toggle, falling back to the old device-only one.
     fun isShowAskAi() =
         prefs.getBoolean(StoryButton.ASK_AI.prefKey, prefs.getBoolean(PrefConstants.SHOW_ASK_AI, true))
@@ -1091,6 +1100,13 @@ class PrefsRepo(
 
     fun getIsArchive() = prefs.getBoolean(PrefConstants.IS_ARCHIVE, false)
 
+    fun setArchiveExtra(isArchiveExtra: Boolean) {
+        prefs.edit { putBoolean(PrefConstants.IS_ARCHIVE_EXTRA, isArchiveExtra) }
+    }
+
+    /** PrefsRepo.kt: Premium Archive Extra, which getIsArchive() also reports as Archive. */
+    fun getIsArchiveExtra() = prefs.getBoolean(PrefConstants.IS_ARCHIVE_EXTRA, false)
+
     fun isClusterMarkReadEnabled(): Boolean = getIsArchive() && prefs.getBoolean(PrefConstants.CLUSTER_MARK_READ, false)
 
     fun setPro(
@@ -1107,23 +1123,20 @@ class PrefsRepo(
 
     fun getIsPro() = prefs.getBoolean(PrefConstants.IS_PRO, false)
 
-    fun setUsageBillingState(state: UsageBillingState) {
-        prefs.edit {
-            putBoolean(PrefConstants.IS_USAGE_BILLING, state.isUsageBilling)
-            putBoolean(PrefConstants.IS_SELF_HOSTED_AI, state.isSelfHostedAi)
-            putBoolean(PrefConstants.CAN_USE_AI_CLASSIFIERS, state.canUseAiClassifiers)
-            // PrefsRepo.kt stores the limit as a string so a cleared limit stays distinct from $0.
-            putString(PrefConstants.USAGE_BILLING_LIMIT, state.usageBillingLimit?.toString())
-        }
+    /** This month's AI credits, saved whenever /reader/feeds or an AI credit endpoint sends them. */
+    fun setAiCredits(credits: AiCredits) {
+        prefs.edit { putString(PrefConstants.AI_CREDITS, Gson().toJson(credits)) }
     }
 
-    fun getUsageBillingState(): UsageBillingState =
-        UsageBillingState(
-            isUsageBilling = prefs.getBoolean(PrefConstants.IS_USAGE_BILLING, false),
-            isSelfHostedAi = prefs.getBoolean(PrefConstants.IS_SELF_HOSTED_AI, false),
-            canUseAiClassifiers = prefs.getBoolean(PrefConstants.CAN_USE_AI_CLASSIFIERS, false),
-            usageBillingLimit = prefs.getString(PrefConstants.USAGE_BILLING_LIMIT, null)?.toDoubleOrNull(),
-        )
+    fun getAiCredits(): AiCredits? {
+        val json = prefs.getString(PrefConstants.AI_CREDITS, null) ?: return null
+        // PrefsRepo.kt: a value saved in a shape this build can't read counts as not synced yet.
+        return try {
+            Gson().fromJson(json, AiCredits::class.java)
+        } catch (_: JsonParseException) {
+            null
+        }
+    }
 
     fun setIsStaff(isStaff: Boolean) {
         prefs.edit {
@@ -1219,6 +1232,18 @@ class PrefsRepo(
         key: String,
         default: String,
     ): String = prefs.getString(key, default) ?: default
+
+    fun getLong(
+        key: String,
+        default: Long,
+    ): Long = prefs.getLong(key, default)
+
+    fun putLong(
+        key: String,
+        value: Long,
+    ) = prefs.edit {
+        putLong(key, value)
+    }
 
     fun putString(
         key: String,

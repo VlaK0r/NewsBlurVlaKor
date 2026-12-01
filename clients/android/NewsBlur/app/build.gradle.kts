@@ -33,13 +33,14 @@ android {
             libs.versions.targetSdk
                 .get()
                 .toInt()
-        versionCode = 304
-        versionName = "17.1"
+        versionCode = 306
+        versionName = "17.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         manifestPlaceholders["defaultLauncherEnabled"] = "true"
         manifestPlaceholders["socialCallbackScheme"] = "newsblur-auth-android"
         manifestPlaceholders["playBillingEnabled"] = (!fdroid).toString()
+        manifestPlaceholders["playPushEnabled"] = (!fdroid).toString()
     }
 
     buildTypes {

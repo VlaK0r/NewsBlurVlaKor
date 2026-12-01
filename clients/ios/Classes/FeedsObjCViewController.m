@@ -1648,14 +1648,8 @@ static BOOL NBBoolPreferenceValue(id value) {
     
     appDelegate.dashboardArray = [results objectForKey:@"dashboard_rivers"];
     
-    appDelegate.isPremium = [[appDelegate.dictUserProfile objectForKey:@"is_premium"] integerValue] == 1;
-    appDelegate.isPremiumArchive = [[appDelegate.dictUserProfile objectForKey:@"is_archive"] integerValue] == 1;
-    appDelegate.isPremiumPro = [[appDelegate.dictUserProfile objectForKey:@"is_pro"] integerValue] == 1;
-    id premiumExpire = [appDelegate.dictUserProfile objectForKey:@"premium_expire"];
-    if (premiumExpire && ![premiumExpire isKindOfClass:[NSNull class]] && premiumExpire != 0) {
-        appDelegate.premiumExpire = [premiumExpire integerValue];
-    }
-    
+    [appDelegate updatePremiumTiersFromProfile:appDelegate.dictUserProfile];
+
     if (!appDelegate.premiumManager) {
         appDelegate.premiumManager = [PremiumManager new];
     }
@@ -2093,7 +2087,11 @@ static BOOL NBBoolPreferenceValue(id value) {
     
     [viewController startNewSection];
 
-    if (appDelegate.isPremium && appDelegate.isPremiumArchive) {
+    if (appDelegate.isPremium && appDelegate.isPremiumArchiveExtra) {
+        [viewController addFeedListTitle:[NBLocalization text:@"Premium Archive Extra"] iconName:@"feed-menu-subscription" selectionShouldDismiss:YES handler:^{
+            [self.appDelegate showPremiumDialog];
+        }];
+    } else if (appDelegate.isPremium && appDelegate.isPremiumArchive) {
         [viewController addFeedListTitle:[NBLocalization text:@"Premium Archive"] iconName:@"feed-menu-subscription" selectionShouldDismiss:YES handler:^{
             [self.appDelegate showPremiumDialog];
         }];
@@ -2107,14 +2105,14 @@ static BOOL NBBoolPreferenceValue(id value) {
         }];
     }
 
-    // FeedsObjCViewController.m offers natural language classifier billing beside the subscription (UsageBillingView.swift),
-    // unless UsageBillingFeature.swift holds it out of this release.
-    if (UsageBillingFeature.isEnabled) {
-        [viewController addFeedListTitle:[NBLocalization text:@"Usage Billing"] iconName:@"icons8-prompt-100" selectionShouldDismiss:YES handler:^{
-            [self.appDelegate showUsageBillingDialog];
+    // FeedsObjCViewController.m lists the month's AI credits (AICreditsView.swift) beside the subscription for plans
+    // that include them and for readers with usage billing.
+    if ([AICreditsViewController showsMenuItemWithUserProfile:self.appDelegate.dictUserProfile]) {
+        [viewController addFeedListTitle:[NBLocalization text:@"Credits"] iconName:@"icons8-prompt-100" selectionShouldDismiss:YES handler:^{
+            [self.appDelegate showAICreditsDialogStartingSetup:NO];
         }];
     }
-    
+
     [viewController addFeedListTitle:[NBLocalization text:@"Support Forum"] iconName:@"feed-menu-feedback" selectionShouldDismiss:YES handler:^{
         NSURL *url = [NSURL URLWithString:@"https://forum.newsblur.com"];
         [[UIApplication sharedApplication] openURL:url options:@{} completionHandler:nil];
@@ -2587,6 +2585,8 @@ static BOOL NBBoolPreferenceValue(id value) {
         [self.appDelegate.feedDetailViewController updateStoryTitleSwipePreference];
     } else if ([identifier isEqual:@"feed_title_swipe_right"] || [identifier isEqual:@"feed_title_swipe_left"] || [identifier isEqual:@"enable_feed_swipes"]) {
         [self reloadFeedTitlesTable];
+    } else if ([identifier isEqual:@"story_always_show_navigation"]) {
+        [self.appDelegate.storyPagesViewController changedAlwaysShowStoryNavigation];
     } else if ([identifier isEqual:@"story_clustering"]) {
         NSString *value = [[NSUserDefaults standardUserDefaults] boolForKey:@"story_clustering"] ? @"true" : @"false";
         [self saveProfilePreferenceWithKey:@"story_clustering" value:value];

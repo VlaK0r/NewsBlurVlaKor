@@ -242,6 +242,7 @@ static NSString *NBNormalizedServerURLString(NSString *rawURLString) {
 @synthesize dictTextFeeds;
 @synthesize isPremium;
 @synthesize isPremiumArchive;
+@synthesize isPremiumArchiveExtra;
 @synthesize isPremiumPro;
 @synthesize briefingEnabled;
 @synthesize premiumExpire;
@@ -306,6 +307,7 @@ static NSString *NBNormalizedServerURLString(NSString *rawURLString) {
     cachedUserAvatars.memoryCache.costLimit = 10 * 1024 * 1024; // 10 MB
     isPremium = NO;
     isPremiumArchive = NO;
+    isPremiumArchiveExtra = NO;
     isPremiumPro = NO;
     briefingEnabled = NO;
     premiumExpire = 0;
@@ -1074,6 +1076,20 @@ static NSString *NBNormalizedServerURLString(NSString *rawURLString) {
     [self showPremiumDialogScrollTo:nil];
 }
 
+// NewsBlurAppDelegate.m reads the tier flags from /reader/feeds (FeedsObjCViewController.m) and from
+// /profile/save_ios_receipt (PremiumManager.m). Premium Archive Extra is Premium Archive with more Listen time,
+// so an Extra subscriber passes every Archive check.
+- (void)updatePremiumTiersFromProfile:(NSDictionary *)profile {
+    self.isPremium = [[profile objectForKey:@"is_premium"] integerValue] == 1;
+    self.isPremiumArchiveExtra = [[profile objectForKey:@"is_archive_extra"] integerValue] == 1;
+    self.isPremiumArchive = [[profile objectForKey:@"is_archive"] integerValue] == 1 || self.isPremiumArchiveExtra;
+    self.isPremiumPro = [[profile objectForKey:@"is_pro"] integerValue] == 1;
+    id premiumExpire = [profile objectForKey:@"premium_expire"];
+    if (premiumExpire && ![premiumExpire isKindOfClass:[NSNull class]] && premiumExpire != 0) {
+        self.premiumExpire = [premiumExpire integerValue];
+    }
+}
+
 - (void)showPremiumDialogForArchive {
     [self showPremiumDialogScrollTo:@"archive"];
 }
@@ -1104,14 +1120,13 @@ static NSString *NBNormalizedServerURLString(NSString *rawURLString) {
     [self.premiumViewController.view setNeedsLayout];
 }
 
-// NewsBlurAppDelegate.m opens natural language classifier billing (UsageBillingView.swift) from the settings menu,
-// the Premium screen and the trainer's billing banners, replacing whatever sheet or popover is showing. While
-// UsageBillingFeature.swift holds billing out of the release, nothing opens it, even a path that missed the switch.
-- (void)showUsageBillingDialog {
-    if (!UsageBillingFeature.isEnabled) return;
-    UIViewController *usageBilling = [UsageBillingViewController makePresentable];
+// NewsBlurAppDelegate.m opens the AI credits screen (AICreditsView.swift) from the settings menu and the trainer's AI
+// sections, replacing whatever sheet or popover is showing. startingSetup goes straight on to Stripe checkout for usage
+// billing, which AICreditsView.swift only does while UsageBillingFeature.swift lets the app open Stripe.
+- (void)showAICreditsDialogStartingSetup:(BOOL)startingSetup {
+    UIViewController *credits = [AICreditsViewController makePresentableWithStartingSetup:startingSetup];
     [self.splitViewController dismissViewControllerAnimated:NO completion:nil];
-    [self.splitViewController presentViewController:usageBilling animated:YES completion:nil];
+    [self.splitViewController presentViewController:credits animated:YES completion:nil];
 }
 
 - (void)updateSplitBehavior:(BOOL)refresh {
@@ -2137,6 +2152,15 @@ static NSString *NBNormalizedServerURLString(NSString *rawURLString) {
     networkManager = [[AFHTTPSessionManager alloc] initWithSessionConfiguration:configuration];
     networkManager.responseSerializer = [AFJSONResponseSerializer serializer];
     [networkManager.requestSerializer setCachePolicy:NSURLRequestReloadIgnoringLocalCacheData];
+
+    // NewsBlurAppDelegate.m: a simulator build pointed at a local stack accepts its self-signed certificate
+    // (DevelopmentServerTrust.swift answers no for every other host and outside the simulator).
+    if ([DevelopmentServerTrust allowsUntrustedCertificatesForHost:self.host]) {
+        AFSecurityPolicy *developmentPolicy = [AFSecurityPolicy defaultPolicy];
+        developmentPolicy.allowInvalidCertificates = YES;
+        developmentPolicy.validatesDomainName = NO;
+        networkManager.securityPolicy = developmentPolicy;
+    }
     
     NSString *currentVersion = [[[NSBundle mainBundle] infoDictionary]
                                 objectForKey:@"CFBundleVersion"];
@@ -4273,7 +4297,8 @@ static NSString *NBNormalizedServerURLString(NSString *rawURLString) {
         StoryDetailViewController *page = pages[index];
         if (!page) continue;
         if ([[page.activeStory objectForKey:@"story_hash"]
-             isEqualToString:[story objectForKey:@"story_hash"]] && page.isRecentlyUnread) {
+             isEqualToString:[story objectForKey:@"story_hash"]] &&
+            (page.isRecentlyUnread || self.feedDetailViewController.isMarkReadManually)) {
             page.isRecentlyUnread = NO;
             [self.storyPagesViewController refreshHeaders];
         }

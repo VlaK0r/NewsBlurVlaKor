@@ -93,6 +93,10 @@ FLASK_SENTRY_DSN = None
 APNS_TEAM_ID = "YOUR_APNS_TEAM_ID"  # Apple Developer Team ID
 APNS_KEY_ID = "YOUR_APNS_KEY_ID"  # APNS Key ID from developer account
 
+# settings.py: Firebase Cloud Messaging service account key for Android push notifications, the key's
+# JSON file as a dict. send_android in apps/notifications/models.py sends nothing while this is None.
+FCM_SERVICE_ACCOUNT_INFO = None
+
 # ===================
 # = Global Settings =
 # ===================
@@ -476,6 +480,7 @@ INSTALLED_APPS = (
     "apps.search",
     "apps.categories",
     "apps.discover",
+    "apps.describe",
     "apps.ask_ai",
     "apps.listen",
     "apps.webfeed",
@@ -501,7 +506,11 @@ STRIPE_SECRET = "YOUR-SECRET-API-KEY"
 STRIPE_PUBLISHABLE = "YOUR-PUBLISHABLE-API-KEY"
 ZEBRA_ENABLE_APP = True
 
-# Stripe Metered Billing for AI Classifiers
+# Usage billing for AI credits past a plan's monthly ones, charged at 1 cent each to the card
+# the reader saves on Stripe (apps/analyzer/ai_credits.py). Without it and without the two
+# per-classification prices usage billing used before credits, AI credits aren't counted,
+# as on a self-hosted server.
+AI_CREDITS_USAGE_BILLING = False
 STRIPE_PRICE_TEXT_CLASSIFICATION = ""
 STRIPE_PRICE_IMAGE_CLASSIFICATION = ""
 
@@ -533,6 +542,7 @@ CELERY_TASK_ROUTES = {
     "archive-process-batch": {"queue": "push_feeds", "binding_key": "push_feeds"},
     "archive-cleanup-old": {"queue": "push_feeds", "binding_key": "push_feeds"},
     "generate-user-briefing": {"queue": "work_queue", "binding_key": "work_queue"},
+    "describe-feeds-search": {"queue": "work_queue", "binding_key": "work_queue"},
     "compute-story-clusters": {"queue": "update_feeds", "binding_key": "update_feeds"},
 }
 CELERY_TASK_QUEUES = {
@@ -584,6 +594,11 @@ CELERY_TASK_QUEUES = {
 }
 CELERY_TASK_DEFAULT_QUEUE = "work_queue"
 
+# settings.py: the queue apps/describe/views.py sends Describe searches to. Staging runs no Celery worker of
+# its own and shares production's broker, so its deploy (ansible/roles/web/tasks/staging_services.yml) sets
+# this to a queue only staging's task-staging worker reads; production workers don't have unmerged tasks.
+DESCRIBE_SEARCH_QUEUE = "work_queue"
+
 # Worktree queue isolation: prefix all queue names so worktree celery workers
 # only process tasks from their own worktree, not from main or other worktrees.
 NEWSBLUR_WORKTREE = os.environ.get("NEWSBLUR_WORKTREE", "")
@@ -604,6 +619,8 @@ if NEWSBLUR_WORKTREE:
         }
         for name, route in CELERY_TASK_ROUTES.items()
     }
+    # settings.py: apps/describe/views.py names this queue itself, so the routes above never apply to it.
+    DESCRIBE_SEARCH_QUEUE = f"{NEWSBLUR_WORKTREE}_{DESCRIBE_SEARCH_QUEUE}"
 
 CELERY_WORKER_PREFETCH_MULTIPLIER = 1
 CELERY_IMPORTS = (
@@ -615,6 +632,7 @@ CELERY_IMPORTS = (
     "apps.search.tasks",
     "apps.statistics.tasks",
     "apps.ask_ai.tasks",
+    "apps.describe.tasks",
     "apps.archive_extension.tasks",
     "apps.archive_assistant.tasks",
     "apps.briefing.tasks",
@@ -735,6 +753,11 @@ CELERY_BEAT_SCHEDULE = {
     },
     "email-feed-limit-notifications": {
         "task": "email-feed-limit-notifications",
+        "schedule": datetime.timedelta(hours=24),
+        "options": {"queue": "cron_queue"},
+    },
+    "charge-monthly-ai-credit-overage": {
+        "task": "charge-monthly-ai-credit-overage",
         "schedule": datetime.timedelta(hours=24),
         "options": {"queue": "cron_queue"},
     },
@@ -1188,6 +1211,10 @@ IP_RATE_LIMITING_ENABLED = True
 IP_RATE_LIMIT_THRESHOLD = 500  # Max requests per 5-min window before blocking with 429
 IP_RATE_WINDOW_MINUTES = 5  # Time window for counting requests
 IP_RATE_TTL_SECONDS = 3600  # How long to keep rate data (1 hour)
+# Signed-out requests per address per minute; blurblog and shared-story page loads past it get a 429
+IP_RATE_LIMIT_ANONYMOUS_PER_MINUTE = 120
+# Also refuse other signed-out requests past that limit; while off they are only logged as WOULD BLOCK
+IP_RATE_LIMITING_ANONYMOUS_ENABLED = False
 
 # ==========
 # = Celery =

@@ -121,6 +121,16 @@ msgid_plural "%(count)s days"
 msgstr[0] "%(count)s gün"
 
 #, python-format
+msgid "%(count)s hour"
+msgid_plural "%(count)s hours"
+msgstr[0] "%(count)s saat"
+
+#, python-format
+msgid "%(count)s minute"
+msgid_plural "%(count)s minutes"
+msgstr[0] "%(count)s dakika"
+
+#, python-format
 msgid "%(count)s month"
 msgid_plural "%(count)s months"
 msgstr[0] "%(count)s ay"
@@ -347,11 +357,17 @@ msgstr "1.024 site, tam metin arama, Haber Akışı, kaydedilmiş haber etiketle
 msgid "1,024 sites, search, text view, river of news"
 msgstr "1.024 site, arama, metin görünümü, haber akışı"
 
+msgid "10,000 credits a month for natural language classifiers"
+msgstr "Doğal dil sınıflandırıcıları için ayda 10.000 kredi"
+
 msgid "100 feeds"
 msgstr "100 akış"
 
 msgid "100 sources, 3 feeds"
 msgstr "100 kaynak, 3 akış"
+
+msgid "100,000 credits a month for natural language classifiers"
+msgstr "Doğal dil sınıflandırıcıları için ayda 100.000 kredi"
 
 msgid "12 sites"
 msgstr "12 site"
@@ -1024,6 +1040,34 @@ msgstr "Arşiv Asistanına sor"
 msgid "Ask the community or try NewsBlur for yourself."
 msgstr "Topluluğa danışın veya NewsBlur'ı kendiniz deneyin."
 
+#, python-format
+msgid ""
+"At the pace they've been running, this month would use about %(credits_text)s credit. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about $%(forecast_overage)s this month. You "
+"can set a monthly limit so it never costs more than you want."
+msgid_plural ""
+"At the pace they've been running, this month would use about %(credits_text)s credits. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about $%(forecast_overage)s this month. You "
+"can set a monthly limit so it never costs more than you want."
+msgstr[0] ""
+"Bu hızla devam ederlerse bu ay yaklaşık %(credits_text)s kredi kullanılır. Kullanım ücretlendirmesinde, "
+"planınızı aşan her 1.000 kredi 1 sente mal olur; bu ayki tutar yaklaşık $%(forecast_overage)s olur. "
+"İstediğinizden fazla ücret ödememek için aylık bir sınır belirleyebilirsiniz."
+
+#, python-format
+msgid ""
+"At the pace they've been running, this month would use about %(credits_text)s credit. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about <b>$%(forecast_overage)s</b> this "
+"month. You can set a monthly limit so it never costs more than you want."
+msgid_plural ""
+"At the pace they've been running, this month would use about %(credits_text)s credits. With usage billing, "
+"credits past your plan's cost 1 cent per 1,000, which comes to about <b>$%(forecast_overage)s</b> this "
+"month. You can set a monthly limit so it never costs more than you want."
+msgstr[0] ""
+"Bu hızla devam ederlerse bu ay yaklaşık %(credits_text)s kredi kullanılır. Kullanım ücretlendirmesinde, "
+"planınızı aşan her 1.000 kredi 1 sente mal olur; bu ayki tutar yaklaşık <b>$%(forecast_overage)s</b> olur. "
+"İstediğinizden fazla ücret ödememek için aylık bir sınır belirleyebilirsiniz."
+
 msgid "Authentication uses OAuth 2.0 &mdash; your client will handle the flow automatically."
 msgstr "Kimlik doğrulaması OAuth 2.0 kullanır &mdash; istemciniz bu akışı otomatik olarak yönetir."
 
@@ -1318,6 +1362,10 @@ msgstr "En Ucuz Ücretli Plan"
 msgid "Check the FAQ"
 msgstr "SSS'yi inceleyin"
 
+#, python-format
+msgid "Checking %(site)s for a feed"
+msgstr "Akış bulmak için %(site)s kontrol ediliyor"
+
 msgid "Chief Morale Officer"
 msgstr "Baş Moral Sorumlusu"
 
@@ -1544,6 +1592,9 @@ msgstr "Haber kaydedilemedi, bulunamadı"
 msgid "Could not unsave story, not found"
 msgstr "Haber kaydedilmişlerden çıkarılamadı; bulunamadı"
 
+msgid "Couldn't reach Stripe to charge what's due. Please try again."
+msgstr "Ödenmesi gereken tutarı tahsil etmek için Stripe'a ulaşılamadı. Lütfen yeniden deneyin."
+
 msgid "Couldn't reach Stripe. Please try again."
 msgstr "Stripe'a ulaşılamadı. Lütfen tekrar deneyin."
 
@@ -1584,6 +1635,9 @@ msgstr "OAuth uygulamaları oluşturmak için NewsBlur Premium Pro gerekir."
 
 msgid "Credit/debit cards via Stripe and PayPal."
 msgstr "Stripe ve PayPal üzerinden kredi/banka kartları."
+
+msgid "Credits"
+msgstr "Krediler"
 
 msgid "Crisp"
 msgstr "Net"
@@ -1697,8 +1751,32 @@ msgstr "Varsayılan"
 msgid "Delete"
 msgstr "Sil"
 
+msgid ""
+"Describe what to focus on or hide in plain language, for a story's text or its images. Natural language "
+"classifiers score stories just like the intelligence trainer. A credit is about one story through a text "
+"classifier, and an image classifier uses about 10 credits a story. Usage billing keeps filters running past"
+" your credits at 1 cent per 1,000 credits."
+msgstr ""
+"Bir haberin metninde veya görsellerinde neye odaklanılacağını ya da neyin gizleneceğini doğal bir dille "
+"açıklayın. Doğal dil sınıflandırıcıları haberleri Zekâ Eğitmeni gibi puanlar. Bir kredi, bir haberin metin "
+"sınıflandırıcısından geçirilmesine yeter; görsel sınıflandırıcısıysa bir haber için yaklaşık 10 kredi "
+"kullanır. Kullanıma dayalı faturalandırma, filtrelerin kredileriniz tükendikten sonra da çalışmasını "
+"sağlar; ücret 1.000 kredi başına 1 senttir."
+
+msgid "Describe what you'd like to read in a few words."
+msgstr "Okumak istediklerinizi birkaç kelimeyle tarif edin."
+
+msgid "Describing the feeds you want is a Premium Archive feature. Upgrade to search by description."
+msgstr ""
+"İstediğiniz akışları açıklama özelliği Premium Archive'a özeldir. Açıklamaya göre arama yapmak için Premium"
+" Archive'a yükseltin."
+
 msgid "Description"
 msgstr "Açıklama"
+
+#, python-format
+msgid "Descriptions are limited to %(limit)d characters"
+msgstr "Açıklamalar %(limit)d karakterle sınırlıdır"
 
 msgid "Developer"
 msgstr "Geliştirici"
@@ -2256,6 +2334,9 @@ msgstr "Odak"
 msgid "Focus/hide with color indicators"
 msgstr "Renk göstergeleriyle öne çıkarma/gizleme"
 
+msgid "Folder moved, but some training rules may still use its old location."
+msgstr "Klasör taşındı ancak bazı eğitim kuralları hâlâ eski konumunu kullanıyor olabilir."
+
 msgid "Folder title and photo required"
 msgstr "Klasör başlığı ve fotoğraf gerekli"
 
@@ -2668,6 +2749,10 @@ msgstr "Tamam!<br>E-posta önümüzdeki birkaç dakika içinde gönderilmeli."
 msgid "Graceful iFrame Busting"
 msgstr "Zarif iFrame engelleme"
 
+msgctxt "theme"
+msgid "Gray"
+msgstr "Gri"
+
 #, python-format
 msgid "Great news, %(username)s!"
 msgstr "Harika haber, %(username)s!"
@@ -3069,6 +3154,9 @@ msgstr "Geçersiz feed_id"
 msgid "Invalid feed_id."
 msgstr "Geçersiz feed_id."
 
+msgid "Invalid folder path. Please choose the folder again."
+msgstr "Klasör yolu geçersiz. Lütfen klasörü yeniden seçin."
+
 msgid "Invalid gift tier."
 msgstr "Geçersiz hediye kademesi."
 
@@ -3144,6 +3232,10 @@ msgstr[0] ""
 "%(counter)s aydır NewsBlur'ı görmediniz. O zamandan beri çok şey değişti. Paylaşılan haberler "
 "(Blurblog'lar) ve yerel iOS/Android uygulamalarıyla birlikte kapsamlı bir yeniden tasarımı kullanıma "
 "sunduk. Eski Google Reader özelliklerini özlediyseniz, yeni NewsBlur'ı çok seveceksiniz."
+
+#, python-format
+msgid "Judging %(count)s feeds against your description"
+msgstr "Açıklamanıza göre %(count)s akış değerlendiriliyor"
 
 #, python-format
 msgid "Just go to <a href=\"https://%(domain)s/?next=opml\">Manage NewsBlur > Import or upload sites</a>."
@@ -3236,11 +3328,11 @@ msgid ""
 msgstr "Dinle, sitenin tam makalesini alıp onun yerine onu okur. Görseller, açıklamalar, kod ve tablolar atlanır."
 
 msgid ""
-"Listen is included with Premium Archive ($99/year) and Premium Pro. On other plans you can hear a 30 second"
-" preview of a few stories a day."
+"Listen is included with Premium Archive ($99/year) and Premium Pro. On other plans you can hear the first "
+"60 seconds of any story."
 msgstr ""
-"Dinle, Premium Archive'a (yıllık 99 $) ve Premium Pro'ya dahildir. Diğer planlarda günde birkaç haberin 30 "
-"saniyelik önizlemesini dinleyebilirsiniz."
+"Listen, Premium Archive'a (yılda 99 $) ve Premium Pro'ya dahildir. Diğer planlarda herhangi bir haberin ilk"
+" 60 saniyesini dinleyebilirsiniz."
 
 msgid "Listen on the web, iPad, iPhone, and Android"
 msgstr "Web'de, iPad, iPhone ve Android'de dinleyin"
@@ -3248,8 +3340,8 @@ msgstr "Web'de, iPad, iPhone ve Android'de dinleyin"
 msgid "Listen playing on a MacBook, an iPad, an iPhone, and an Android phone"
 msgstr "Dinle, MacBook, iPad, iPhone ve Android telefonda çalışırken"
 
-msgid "Listen to 1 hour of stories read aloud a week"
-msgstr "Haftada 1 saat haberleri sesli dinleyin"
+msgid "Listen to 1 hour of stories read aloud a month"
+msgstr "Ayda 1 saat haberleri sesli dinleyin"
 
 msgid "Listen to 10 hours of stories read aloud a week"
 msgstr "Haftada 10 saat haberleri sesli dinleyin"
@@ -3476,6 +3568,9 @@ msgstr "story_hash eksik"
 msgid "Missing story_hash."
 msgstr "story_hash eksik."
 
+msgid "Missing token."
+msgstr "Eksik belirteç."
+
 msgid "Missing username."
 msgstr "Kullanıcı adı eksik."
 
@@ -3571,8 +3666,11 @@ msgstr "Yerel iOS ve Android Uygulamaları"
 msgid "Native on Android"
 msgstr "Android'de yerel uygulama"
 
-msgid "Natural language text and image classifiers"
-msgstr "Doğal dil metin ve görsel sınıflandırıcıları"
+msgid "Natural language classifiers aren't available on this server"
+msgstr "Bu sunucuda doğal dil sınıflandırıcıları kullanılamıyor"
+
+msgid "Natural language text and image classifiers, with 100 credits a month"
+msgstr "Ayda 100 krediyle doğal dil metin ve görsel sınıflandırıcıları"
 
 msgid "Navigate everything without touching the mouse"
 msgstr "Fareye dokunmadan her yerde gezinin"
@@ -4329,6 +4427,9 @@ msgstr ""
 msgid "Only premium users can share multiple stories per day from the same site."
 msgstr "Aynı siteden günde birden fazla haber yalnızca premium kullanıcılar paylaşabilir."
 
+msgid "Only staff can see or reset another account's listening."
+msgstr "Başka bir hesabın dinleme kullanımını yalnızca personel görebilir veya sıfırlayabilir."
+
 msgid "Open NewsBlur to register your application."
 msgstr "Uygulamanızı kaydetmek için NewsBlur adresini açın."
 
@@ -4547,6 +4648,9 @@ msgstr ""
 msgid "Premium Archive - NewsBlur Pricing"
 msgstr "Premium Archive - NewsBlur Fiyatlandırması"
 
+msgid "Premium Archive Extra"
+msgstr "Premium Archive Extra"
+
 msgid "Premium Archive keeps every story from every site you follow, forever. You get everything in Premium, plus:"
 msgstr ""
 "Premium Archive, takip ettiğiniz tüm sitelerdeki her haberi sonsuza dek saklar. Premium'daki her şeye ek "
@@ -4565,8 +4669,8 @@ msgid "Premium Archive subscription"
 msgstr "Premium Archive aboneliği"
 
 #, python-format
-msgid "Premium Archive unlocks full stories read aloud, up to %(limit)s a week."
-msgstr "Premium Archive, haftada %(limit)s kadar haberi sesli dinlemenizi sağlar."
+msgid "Premium Archive unlocks full stories read aloud, up to %(limit)s a month."
+msgstr "Premium Archive, ayda %(limit)s'a kadar haberin tamamının sesli okunmasını sağlar."
 
 msgid "Premium Pro"
 msgstr "Premium Pro"
@@ -4756,6 +4860,9 @@ msgstr "Akıllı eğitim özellikli RSS okuyucu"
 msgid "RSS/Atom only"
 msgstr "Yalnızca RSS/Atom"
 
+msgid "Raise or remove the limit"
+msgstr "Sınırı yükseltin veya kaldırın"
+
 msgid "Re-analyzing page"
 msgstr "Sayfa yeniden analiz ediliyor"
 
@@ -4867,6 +4974,9 @@ msgstr "Haberleri arkadaşlarla okumak daha güzel. Haberleri herkese açık blu
 
 msgid "Reading stories across folders with River of News"
 msgstr "Haber Akışı ile klasörlerdeki haberleri bir arada okuma"
+
+msgid "Reading your description"
+msgstr "Açıklamanız okunuyor"
 
 msgid ""
 "Readwise Reader is an all-in-one reading app that combines RSS feeds, read-later articles, PDFs, EPUBs, and"
@@ -5252,6 +5362,12 @@ msgstr "Okuma Arşivinizde arayın"
 msgid "Search your entire archive with full-text search"
 msgstr "Tam metin aramayla tüm arşivinizde arama yapın"
 
+msgid "Searching NewsBlur's feeds"
+msgstr "NewsBlur akışları aranıyor"
+
+msgid "Searching the web for feeds NewsBlur hasn't seen"
+msgstr "NewsBlur henüz görmediği akışlar için web'de aranıyor"
+
 msgid "Searching your sites and saved stories"
 msgstr "Sitelerinizde ve kaydedilen haberlerinizde arama"
 
@@ -5528,6 +5644,9 @@ msgstr "Bu e-posta adresi zaten kullanılıyor."
 msgid "Someone is already using that username."
 msgstr "Bu kullanıcı adını başka biri kullanıyor."
 
+msgid "Something went wrong while searching. Please try again."
+msgstr "Arama sırasında bir sorun oluştu. Lütfen yeniden deneyin."
+
 msgid "Something went wrong..."
 msgstr "Bir şeyler ters gitti..."
 
@@ -5640,6 +5759,9 @@ msgstr ""
 "Haberler yayımlandıkça gerçek zamanlı bildirimlerle iletilir. Pro kullanıcılarının tüm akışları son dakika "
 "haberleri için her 5-15 dakikada bir alınır."
 
+msgid "Stories your classifiers already scored keep their scores, and the rest of your training keeps working."
+msgstr "Sınıflandırıcılarınızın puanladığı haberler puanlarını korur, eğitiminizin geri kalanı da devam eder."
+
 msgid "Story"
 msgstr "Haber"
 
@@ -5751,6 +5873,15 @@ msgstr "Bir dakikadan kısa sürede geçiş yapın"
 msgid "Switch to this Credit Card"
 msgstr "Bu kredi kartına geç"
 
+msgid "Switched to Premium"
+msgstr "Premium'a geçildi"
+
+msgid "Switched to Premium Archive"
+msgstr "Premium Archive'a geçildi"
+
+msgid "Switched to Premium Archive Extra"
+msgstr "Premium Archive Extra'ya geçildi"
+
 msgctxt "notification email classifier match"
 msgid "Tag"
 msgstr "Etiket"
@@ -5823,6 +5954,9 @@ msgstr "NewsBlur'a abone olduğunuz için teşekkür ederiz"
 msgid "Thank you for subscribing to NewsBlur Premium Archive"
 msgstr "NewsBlur Premium Archive'a abone olduğunuz için teşekkür ederiz"
 
+msgid "Thank you for subscribing to NewsBlur Premium Archive Extra"
+msgstr "NewsBlur Premium Archive Extra aboneliğiniz için teşekkür ederiz"
+
 msgid "Thank you for subscribing to NewsBlur Premium Pro"
 msgstr "NewsBlur Premium Pro'ya abone olduğunuz için teşekkür ederiz"
 
@@ -5862,11 +5996,23 @@ msgstr ""
 msgid "Thanks!"
 msgstr "Teşekkürler!"
 
+msgid "That account doesn't exist."
+msgstr "Bu hesap mevcut değil."
+
+msgid "That folder has changed. Refresh your feeds and choose it again."
+msgstr "Bu klasör değişti. Akışlarınızı yenileyip klasörü yeniden seçin."
+
 msgid "That item isn't playing"
 msgstr "Bu öğe çalmıyor"
 
 msgid "That part of the story doesn't exist."
 msgstr "Haberin bu bölümü mevcut değil."
+
+msgid "That search is no longer in your history."
+msgstr "Bu arama artık geçmişinizde yok."
+
+msgid "That search is still running. Wait for it to finish first."
+msgstr "Bu arama hâlâ sürüyor. Önce tamamlanmasını bekleyin."
 
 msgid "That story has been removed from the feed, no need to mark it unread."
 msgstr "Bu haber akıştan kaldırılmış; okunmadı olarak işaretlemenize gerek yok."
@@ -6019,6 +6165,12 @@ msgstr "Bu OAuth uygulamasının sahibinin etkin bir NewsBlur Premium Pro abonel
 msgid "The same as regular feeds. Premium and Pro users get faster update frequencies."
 msgstr "Normal akışlarla aynıdır. Premium ve Pro kullanıcıları daha sık güncelleme alır."
 
+msgid "The search couldn't reach the services it relies on. Please try again."
+msgstr "Aramanın bağlı olduğu hizmetlere ulaşılamadı. Lütfen yeniden deneyin."
+
+msgid "The search ran out of time, so this is what was found so far."
+msgstr "Arama zaman aşımına uğradı; şu ana kadar bulunanlar bunlar."
+
 msgid "The shared comment cannot be found."
 msgstr "Paylaşılan yorum bulunamıyor."
 
@@ -6129,8 +6281,14 @@ msgstr ""
 msgid "This is already an RSS feed. Subscribing directly."
 msgstr "Bu zaten bir RSS akışı. Doğrudan abone olunuyor."
 
+msgid "This is taking longer than usual. Your account will be upgraded as soon as your payment is confirmed."
+msgstr "Bu işlem normalden uzun sürüyor. Ödemeniz onaylanır onaylanmaz hesabınız yükseltilecek."
+
 msgid "This payment has been refunded."
 msgstr "Bu ödeme iade edildi."
+
+msgid "This search stopped before it finished. Search again to retry."
+msgstr "Bu arama tamamlanmadan durdu. Yeniden denemek için tekrar arayın."
 
 msgid "This story has no text to read aloud."
 msgstr "Bu haberde sesli okunacak metin yok."
@@ -6313,6 +6471,12 @@ msgstr "Ücretsiz deneyin"
 msgid "Try out NewsBlur"
 msgstr "NewsBlur'ı deneyin"
 
+msgid "Turn on usage billing"
+msgstr "Kullanıma dayalı faturalandırmayı etkinleştir"
+
+msgid "Turn on usage billing:"
+msgstr "Kullanıma dayalı faturalandırmayı etkinleştir:"
+
 msgid ""
 "Two different philosophies: NewsBlur is a dedicated RSS reader with intelligence training. Readwise Reader "
 "combines RSS, read-later, and highlights in one app."
@@ -6429,12 +6593,6 @@ msgstr "E-posta yoluyla günde birden fazla haber göndermek için Premium abone
 msgid "Upgrade to premium archive"
 msgstr "Premium Archive'a yükselt"
 
-msgid "Usage billing not enabled"
-msgstr "Kullanım ücretlendirmesi etkin değil"
-
-msgid "Usage billing required for AI classifiers"
-msgstr "Yapay zekâ sınıflandırıcıları için kullanıma dayalı faturalandırma gerekir"
-
 msgid "Usage-based billing isn't available right now."
 msgstr "Kullanıma dayalı faturalandırma şu anda kullanılamıyor."
 
@@ -6550,6 +6708,10 @@ msgstr "Daha fazla MCP özelliği mi istiyorsunuz?"
 msgid "Want to unlock even more?"
 msgstr "Daha da fazlasının kilidini açmak ister misiniz?"
 
+msgid "Warm"
+msgstr "Sıcak"
+
+msgctxt "theme"
 msgid "Warm"
 msgstr "Sıcak"
 
@@ -6831,13 +6993,6 @@ msgid "Works with social media profiles, job boards, product pages, and more"
 msgstr "Sosyal medya profilleri, iş ilanı panoları, ürün sayfaları ve daha fazlasıyla çalışır"
 
 msgid ""
-"Write natural language prompts to filter stories by content or images. Natural language classifiers score "
-"stories just like the intelligence trainer, with usage-based billing."
-msgstr ""
-"Haberleri içeriğe veya görsellere göre filtrelemek için doğal dilde istemler yazın. Doğal dil "
-"sınıflandırıcıları, kullanıma dayalı ücretlendirmeyle haberleri tıpkı Zekâ Eğitmeni gibi puanlar."
-
-msgid ""
 "Write regex patterns that match against titles, body text, and URLs. Precise, powerful filtering for "
 "professionals."
 msgstr ""
@@ -6991,6 +7146,9 @@ msgstr "Dün, %(date)s %(time)s"
 msgid "Yesterday, %(time)s"
 msgstr "Dün, %(time)s"
 
+msgid "You already have a search running. Wait for it to finish first."
+msgstr "Zaten devam eden bir aramanız var. Önce tamamlanmasını bekleyin."
+
 #, python-format
 msgid "You and %(username)s both follow %(counter)s person:"
 msgid_plural "You and %(username)s both follow %(counter)s people:"
@@ -7043,6 +7201,9 @@ msgstr "Bu bağlantıyı ziyaret ederek şifrenizi değiştirebilirsiniz:"
 msgid "You can only send %(count)s story per day by email."
 msgid_plural "You can only send %(count)s stories per day by email."
 msgstr[0] "E-posta yoluyla günde en fazla %(count)s haber gönderebilirsiniz."
+
+msgid "You can raise or remove the limit in your account:"
+msgstr "Hesabınızda sınırı yükseltebilir veya kaldırabilirsiniz:"
 
 msgid "You can re-upload the attached file to NewsBlur and get all of your sites back."
 msgstr "Ekli dosyayı NewsBlur'a yeniden yükleyerek tüm sitelerinizi geri alabilirsiniz."
@@ -7359,23 +7520,33 @@ msgstr ""
 
 #, python-format
 msgid ""
-"You've listened to %(limit)s of stories this week. Listening resets on %(day)s, or upgrade to Premium Pro "
+"You've listened to %(limit)s of stories this month. Listening resets on %(day)s, or switch to Premium "
+"Archive Extra for %(extra_limit)s a month."
+msgstr ""
+"Bu ay haberlerin %(limit)s süresini dinlediniz. Dinleme hakkınız %(day)s tarihinde yenilenir veya ayda "
+"%(extra_limit)s karşılığında Premium Archive Extra'ya geçin."
+
+#, python-format
+msgid ""
+"You've listened to %(limit)s of stories this month. Listening resets on %(day)s, or upgrade to Premium Pro "
 "for %(pro_limit)s a week."
 msgstr ""
-"Bu hafta %(limit)s haber dinlediniz. Dinleme süreniz %(day)s tarihinde sıfırlanır veya haftada "
-"%(pro_limit)s karşılığında Premium Pro'ya yükseltin."
+"Bu ay haberlerin %(limit)s kadarını dinlediniz. Dinleme hakkınız %(day)s tarihinde sıfırlanır veya haftalık"
+" %(pro_limit)s karşılığında Premium Pro'ya yükseltin."
 
 #, python-format
 msgid "You've listened to %(limit)s of stories this week. Listening resets on %(day)s."
 msgstr "Bu hafta %(limit)s haber dinlediniz. Dinleme süreniz %(day)s tarihinde sıfırlanır."
 
+msgid ""
+"You've played all of today's story previews. They come back at midnight, or upgrade to Premium Archive to "
+"listen to full stories."
+msgstr ""
+"Bugünün tüm haber önizlemelerini dinlediniz. Önizlemeler gece yarısı yenilenir veya haberlerin tamamını "
+"dinlemek için Premium Archive'a yükseltin."
+
 msgid "You've played all your voice previews for today. They reset at midnight."
 msgstr "Bugün tüm ses önizlemelerinizi kullandınız. Önizleme hakkınız gece yarısı sıfırlanır."
-
-#, python-format
-msgid "You've previewed %(count)d story today. Upgrade to Premium Archive to listen to full stories."
-msgid_plural "You've previewed %(count)d stories today. Upgrade to Premium Archive to listen to full stories."
-msgstr[0] "Bugün %(count)d haberi önizlediniz. Haberlerin tamamını dinlemek için Premium Archive'a yükseltin."
 
 msgid ""
 "You've recently been on NewsBlur, so maybe you didn't mean to transition back to the free account? Maybe "
@@ -7383,6 +7554,32 @@ msgid ""
 msgstr ""
 "Yakın zamanda NewsBlur'ı kullandınız; belki de ücretsiz hesaba geri dönmek istememiştiniz? Belki de "
 "yalnızca Premium hesabınızı yenilemeniz gerekiyor. Bunu yapmanıza yardımcı olalım."
+
+#, python-format
+msgid "You've used all %(limit)s Describe searches today. Your limit resets in %(time)s."
+msgstr "Bugün için tüm %(limit)s açıklama arama hakkınızı kullandınız. Hakkınız %(time)s içinde sıfırlanacak."
+
+#, python-format
+msgid ""
+"You've used today's %(count)s free natural language classifier test. It resets at midnight, and your "
+"credits reset on the 1st."
+msgid_plural ""
+"You've used today's %(count)s free natural language classifier tests. They reset at midnight, and your "
+"credits reset on the 1st."
+msgstr[0] ""
+"Bugünkü %(count)s ücretsiz doğal dil sınıflandırıcısı deneme hakkınızı kullandınız. Deneme hakkınız gece "
+"yarısı, kredileriniz ise ayın 1'inde yenilenir."
+
+#, python-format
+msgid ""
+"You've used today's %(count)s free natural language classifier test. It resets at midnight. Premium "
+"includes monthly credits that run your classifiers on every new story."
+msgid_plural ""
+"You've used today's %(count)s free natural language classifier tests. They reset at midnight. Premium "
+"includes monthly credits that run your classifiers on every new story."
+msgstr[0] ""
+"Bugünkü %(count)s ücretsiz doğal dil sınıflandırıcı denemenizi kullandınız. Deneme gece yarısı sıfırlanır. "
+"Premium, sınıflandırıcılarınızı her yeni haberde çalıştıran aylık krediler içerir."
 
 msgid "YouTube search request failed."
 msgstr "YouTube arama isteği başarısız oldu."
@@ -7461,6 +7658,9 @@ msgstr ""
 "Hesabınız artık bazı kısıtlamaları olan ücretsiz planda. Ancak yalnızca <b>yılda 36 $</b> karşılığında tüm "
 "özelliklerin kilidini yeniden açabilirsiniz."
 
+msgid "Your account is ready. Taking you to NewsBlur..."
+msgstr "Hesabınız hazır. NewsBlur sayfasına yönlendiriliyorsunuz..."
+
 msgid ""
 "Your account reverts to the free tier. You keep all your feeds (up to 64), training, and saved stories. No "
 "data is deleted. Upgrade again anytime and everything is restored."
@@ -7531,6 +7731,53 @@ msgstr "Hediye kodunuz 12 karakter uzunluğunda olmalıdır."
 
 msgid "Your inbox stays clean"
 msgstr "Gelen kutunuz düzenli kalır"
+
+#, python-format
+msgid ""
+"Your natural language classifiers reached the $%(monthly_limit)s monthly limit you set for usage billing, "
+"so they've stopped scoring new stories. They start again on %(date)s."
+msgstr ""
+"Doğal dil sınıflandırıcılarınız, kullanım faturalandırması için belirlediğiniz aylık $%(monthly_limit)s "
+"sınırına ulaştı; bu nedenle yeni haberleri puanlamayı durdurdular. %(date)s tarihinde yeniden çalışmaya "
+"başlarlar."
+
+#, python-format
+msgid ""
+"Your natural language classifiers reached the <b>$%(monthly_limit)s</b> monthly limit you set for usage "
+"billing, so they've stopped scoring new stories. They start again on <b>%(date)s</b>."
+msgstr ""
+"Doğal dil sınıflandırıcılarınız, kullanım faturalandırması için belirlediğiniz aylık "
+"<b>$%(monthly_limit)s</b> sınırına ulaştı; bu nedenle yeni haberleri puanlamayı durdurdular. "
+"<b>%(date)s</b> tarihinde yeniden çalışmaya başlarlar."
+
+msgid "Your natural language classifiers reached your monthly limit"
+msgstr "Doğal dil sınıflandırıcılarınız aylık sınırınıza ulaştı"
+
+#, python-format
+msgid ""
+"Your natural language classifiers used this month's %(included_text)s credit, so they've stopped scoring "
+"new stories. They start again on %(date)s, when your credits reset."
+msgid_plural ""
+"Your natural language classifiers used all %(included_text)s of this month's credits, so they've stopped "
+"scoring new stories. They start again on %(date)s, when your credits reset."
+msgstr[0] ""
+"Doğal dil sınıflandırıcılarınız bu ayki %(included_text)s krediyi kullandı; yeni haberleri puanlamayı "
+"durdurdular. Kredileriniz sıfırlandığında, %(date)s tarihinde yeniden çalışmaya başlayacaklar."
+
+#, python-format
+msgid ""
+"Your natural language classifiers used this month's <b>%(included_text)s</b> Credit, so they've stopped "
+"scoring new stories. They start again on <b>%(date)s</b>, when your credits reset."
+msgid_plural ""
+"Your natural language classifiers used all <b>%(included_text)s</b> of this month's credits, so they've "
+"stopped scoring new stories. They start again on <b>%(date)s</b>, when your credits reset."
+msgstr[0] ""
+"Doğal dil sınıflandırıcılarınız bu ayki <b>%(included_text)s</b> krediyi kullandı; bu nedenle yeni "
+"haberleri puanlamayı durdurdular. Kredilerinizin sıfırlanacağı <b>%(date)s</b> tarihinde yeniden çalışmaya "
+"başlayacaklar."
+
+msgid "Your natural language classifiers used this month's credits"
+msgstr "Doğal dil sınıflandırıcılarınız bu ayki kredileri kullandı"
 
 msgid "Your new password"
 msgstr "Yeni şifreniz"

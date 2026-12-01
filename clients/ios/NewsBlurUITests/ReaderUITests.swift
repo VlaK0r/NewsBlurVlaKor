@@ -1328,6 +1328,58 @@ final class ReaderUITests: XCTestCase {
         XCTAssertTrue(reveal(feedCell("910003"), in: feedsList))
     }
 
+    private func openShortFixtureStory() {
+        launch(on: "reader-feed-swift", storyTitlesStyle: "standard")
+        let row = storyCell("ui-story-swift-3")
+        XCTAssertTrue(row.waitForExistence(timeout: 10))
+        tapElementCenter(row)
+    }
+
+    func test_manualStoryFooterTogglesReadStateInPlace() {
+        app.launchArguments += ["-default_mark_read_filter", "manually", "-show_sideoption_train", "YES"]
+        openShortFixtureStory()
+        let links = app.webViews.links
+        let train = links["Train"].firstMatch
+        XCTAssertTrue(train.waitForExistence(timeout: 15))
+        if !train.isHittable { app.webViews.firstMatch.swipeUp() }
+        attachScreenshot(named: "manual-story-footer")
+        let markRead = links["Mark Read"].firstMatch
+        let markUnread = links["Mark Unread"].firstMatch
+        XCTAssertTrue(markRead.waitForExistence(timeout: 3))
+        XCTAssertLessThan(markRead.frame.midX, train.frame.midX)
+        XCTAssertEqual(markRead.frame.midY, train.frame.midY, accuracy: 2)
+
+        markRead.tap()
+        XCTAssertTrue(markUnread.waitForExistence(timeout: 5))
+        attachScreenshot(named: "manual-story-footer-marked-read")
+        markUnread.tap()
+        XCTAssertTrue(markRead.waitForExistence(timeout: 5))
+    }
+
+    func test_manualReadRemainsAvailableWhenOtherStoryActionsAreHidden() {
+        app.launchArguments += [
+            "-default_mark_read_filter", "manually", "-show_sideoption_train", "NO",
+            "-show_sideoption_share", "NO", "-show_sideoption_save", "NO",
+            "-show_ask_ai", "NO", "-show_sideoption_listen", "NO",
+        ]
+        openShortFixtureStory()
+        let links = app.webViews.links
+        let markRead = links["Mark Read"].firstMatch
+        XCTAssertTrue(markRead.waitForExistence(timeout: 15))
+        XCTAssertFalse(links["Train"].firstMatch.exists)
+        markRead.tap()
+        XCTAssertTrue(links["Mark Unread"].firstMatch.waitForExistence(timeout: 5))
+    }
+
+    func test_automaticMarkingOmitsTheStoryFooterToggle() {
+        app.launchArguments += ["-default_mark_read_filter", "selection", "-show_sideoption_train", "YES"]
+        launch(on: "reader-story-swift-1")
+        let links = app.webViews.links
+        XCTAssertTrue(links["Train"].firstMatch.waitForExistence(timeout: 15))
+        XCTAssertFalse(links["Mark Read"].firstMatch.exists)
+        XCTAssertFalse(links["Mark Unread"].firstMatch.exists)
+    }
+
     func test_sharingKeepsTheStoryInTheFocusedList() {
         app.launchArguments += ["-newsblur-ui-test-share-focus"]
         launch(on: "reader-story-swift-1")
@@ -2236,7 +2288,8 @@ final class ReaderUITests: XCTestCase {
     }
 
     func test_traverseButtonsReappearAfterBlankTapPeekAndUpwardScroll() {
-        app.launchArguments += ["-newsblur-ui-test-animations", "-scroll_stories_horizontally", "YES"]
+        app.launchArguments += ["-newsblur-ui-test-animations", "-scroll_stories_horizontally", "YES",
+                                "-story_always_show_navigation", "NO"]
         launch(on: "reader-story-swift-1")
         let story = app.webViews.firstMatch
         XCTAssertTrue(story.waitForExistence(timeout: 10))
@@ -2267,7 +2320,54 @@ final class ReaderUITests: XCTestCase {
         attachScreenshot(named: "traversal-revealed-by-upward-scroll")
     }
 
+    func test_alwaysShowStoryNavigationKeepsTraverseButtonsToTheEndOfTheStory() {
+        app.launchArguments += ["-story_always_show_navigation", "YES", "-scroll_stories_horizontally", "YES"]
+        launch(on: "reader-story-swift-1")
+        let story = app.webViews.firstMatch
+        XCTAssertTrue(story.waitForExistence(timeout: 10))
+        let nextButton = app.buttons["story-traverse-next-button"]
+        XCTAssertTrue(nextButton.waitForExistence(timeout: 10))
+        // ReaderUITests.swift finds the fixture's last paragraph so a scroll that silently stops cannot pass as the end.
+        let lastParagraph = story.staticTexts
+            .matching(NSPredicate(format: "label CONTAINS %@", "Fixture paragraph 60 ")).firstMatch
+        func assertNavigationHeld(_ step: String) {
+            XCTAssertFalse(waitForTraverseFadeAlpha({ $0 < 0.99 }, timeout: 1),
+                           "\(step) faded navigation; alpha=\(traverseFadeAlpha() ?? -1)")
+            XCTAssertGreaterThanOrEqual(traverseFadeAlpha() ?? -1, 0.99, "\(step) left no readable navigation opacity")
+            XCTAssertTrue(app.frame.contains(nextButton.frame) && nextButton.isHittable,
+                          "\(step) moved navigation off screen; \(debugVisibility(nextButton))")
+        }
+
+        dragUp(on: story, distance: 200)
+        assertNavigationHeld("A mid-story drag")
+        attachScreenshot(named: "navigation-held-mid-story")
+
+        var sawLastParagraph = false
+        for flick in 1...20 where !sawLastParagraph {
+            story.swipeUp(velocity: .fast)
+            assertNavigationHeld("Flick \(flick)")
+            sawLastParagraph = lastParagraph.exists && lastParagraph.frame.maxY <= app.frame.maxY
+        }
+        XCTAssertTrue(sawLastParagraph, "Never scrolled to the fixture's last paragraph")
+        story.swipeUp(velocity: .fast)
+        var previousFrame = CGRect.null
+        let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            let frame = lastParagraph.frame
+            defer { previousFrame = frame }
+            return frame == previousFrame
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [settled], timeout: 15), .completed)
+        assertNavigationHeld("The end of the story")
+        attachScreenshot(named: "navigation-held-at-story-end")
+
+        // ReaderUITests.swift rests inside the last 150 points, where phones attach navigation to the article end.
+        dragUp(on: story, distance: -60, velocity: 150)
+        assertNavigationHeld("Resting just short of the end")
+        attachScreenshot(named: "navigation-held-just-short-of-story-end")
+    }
+
     func test_traverseButtonsFadeRelativeAfterNextWithHiddenToolbar() {
+        app.launchArguments += ["-story_always_show_navigation", "NO"]
         launch(on: "reader-story-swift-1")
 
         let currentStory = currentStoryProbe()
@@ -2695,7 +2795,7 @@ final class ReaderUITests: XCTestCase {
         start.press(forDuration: 0.05, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.2)
     }
 
-    private func dragUp(on element: XCUIElement, distance: CGFloat) {
+    private func dragUp(on element: XCUIElement, distance: CGFloat, velocity: CGFloat = 40) {
         XCTAssertTrue(element.exists)
 
         let frame = element.frame
@@ -2710,7 +2810,7 @@ final class ReaderUITests: XCTestCase {
 
         // ReaderUITests.swift measures partial fade from a short drag without release momentum.
         start.press(forDuration: 0.2, thenDragTo: end,
-                    withVelocity: XCUIGestureVelocity(rawValue: 40), thenHoldForDuration: 0.5)
+                    withVelocity: XCUIGestureVelocity(rawValue: velocity), thenHoldForDuration: 0.5)
     }
 
     private func launch(on screen: String, storyTitlesStyle: String? = nil) {

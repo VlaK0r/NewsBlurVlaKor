@@ -70,9 +70,11 @@ public class APIConstants {
 	public static final String PATH_DELETE_FEED = "/reader/delete_feed";
 	public static final String PATH_CLASSIFIER_SAVE = "/classifier/save";
     public static final String PATH_CLASSIFIER_TEST_PROMPT = "/classifier/test_prompt";
-    public static final String PATH_CLASSIFIER_AI_USAGE = "/classifier/ai_classifier_usage";
+    // AI credits (apps/analyzer/ai_credits.py) and usage billing past them, see util/UsageBilling.kt.
+    public static final String PATH_AI_CLASSIFIER_USAGE = "/analyzer/ai_classifier_usage";
     public static final String PATH_SETUP_USAGE_BILLING = "/profile/setup_usage_billing/";
     public static final String PATH_MANAGE_USAGE_BILLING = "/profile/manage_usage_billing/";
+    public static final String PATH_CANCEL_USAGE_BILLING = "/profile/cancel_usage_billing";
     public static final String PATH_USAGE_BILLING_HISTORY = "/profile/usage_billing_history";
     public static final String PATH_SAVE_USAGE_BILLING_LIMIT = "/profile/save_usage_billing_limit";
 	public static final String PATH_STORY_TEXT = "/rss_feeds/original_text";
@@ -83,6 +85,7 @@ public class APIConstants {
     public static final String PATH_SAVE_FEED_CHOOSER = "/reader/save_feed_chooser";
     public static final String PATH_SET_FEED_MUTE = "/reader/set_feed_mute";
     public static final String PATH_SET_NOTIFICATIONS = "/notifications/feed/";
+    public static final String PATH_SET_ANDROID_TOKEN = "/notifications/android_token/";
     public static final String PATH_INSTA_FETCH = "/rss_feeds/exception_retry";
     public static final String PATH_RENAME_FEED = "/reader/rename_feed";
     public static final String PATH_DELETE_SEARCH = "/reader/delete_search";
@@ -176,6 +179,7 @@ public class APIConstants {
 	public static final String PARAMETER_USER_TAGS = "user_tags";
     public static final String PARAMETER_HIGHLIGHTS = "highlights";
 	public static final String PARAMETER_NOTIFICATION_FILTER = "notification_filter";
+    public static final String PARAMETER_TOKEN = "token";
     public static final String PARAMETER_RESET_FETCH = "reset_fetch";
     public static final String PARAMETER_INFREQUENT = "infrequent";
     public static final String PARAMETER_TRENDING_TYPE = "trending_type";
