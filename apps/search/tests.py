@@ -10,7 +10,11 @@ from unittest.mock import MagicMock, patch
 
 from django.test import TestCase, TransactionTestCase
 
+<<<<<<< HEAD
 from apps.search.models import MUserSearch, SearchStory
+=======
+from apps.search.models import SearchFeed, SearchStory
+>>>>>>> upstream/main
 
 
 class Test_SanitizeQuery(TestCase):
@@ -349,9 +353,7 @@ class Test_SearchStoryMocked(TestCase):
         """Tag browsing should query the keyword tag field rather than story body text."""
         mock_es = MagicMock()
         mock_es_class.return_value = mock_es
-        mock_es.search.return_value = {
-            "hits": {"hits": [{"_id": "169:first"}, {"_id": "169:second"}]}
-        }
+        mock_es.search.return_value = {"hits": {"hits": [{"_id": "169:first"}, {"_id": "169:second"}]}}
 
         results = SearchStory.query_tag(
             [169, 200],
@@ -471,46 +473,43 @@ class Test_BriefingCustomQuery(TestCase):
         mock_es.indices.flush.assert_not_called()
 
 
-class Test_MUserSearchDiscoverIndexing(TestCase):
-    """Regression tests for resuming discovery indexing."""
+class Test_SearchFeedNeighbours(TestCase):
+    """SearchFeed.content_vectors() and nearest_feeds(), which apps/reorganize/suggest.py reads
+    Discover through, against a feed index of their own."""
 
-    def test_resumes_when_user_is_marked_indexed_but_feeds_remain(self):
-        user_search = MUserSearch(
-            user_id=2,
-            discover_indexed=True,
-            discover_indexing=False,
-        )
+    INDEX = "test-search-feed-neighbours-index"
 
-        with (
-            patch.object(MUserSearch, "has_pending_discover_feeds", return_value=True, create=True) as pending,
-            patch.object(MUserSearch, "schedule_index_subscriptions_for_discover") as schedule,
-            patch.object(MUserSearch, "save") as save,
-        ):
-            user_search.touch_discover_date()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.real_index_name = SearchFeed.__dict__["index_name"]
+        SearchFeed.index_name = classmethod(lambda cls: Test_SearchFeedNeighbours.INDEX)
+        SearchFeed.create_elasticsearch_mapping(delete=True)
 
-        pending.assert_called_once_with()
-        schedule.assert_called_once_with()
-        self.assertFalse(user_search.discover_indexed)
-        self.assertTrue(user_search.discover_indexing)
-        self.assertIsNotNone(user_search.discover_indexing_date)
-        save.assert_called_once()
+    @classmethod
+    def tearDownClass(cls):
+        SearchFeed.drop()
+        SearchFeed.index_name = cls.real_index_name
+        super().tearDownClass()
 
-    def test_does_not_schedule_when_no_eligible_feeds_remain(self):
-        user_search = MUserSearch(
-            user_id=2,
-            discover_indexed=False,
-            discover_indexing=False,
-        )
+    def vector(self, *weights):
+        values = [0.0] * 1536
+        for dimension, weight in enumerate(weights):
+            values[dimension] = weight
+        norm = sum(value * value for value in values) ** 0.5
+        return [value / norm for value in values]
 
-        with (
-            patch.object(MUserSearch, "has_pending_discover_feeds", return_value=False, create=True) as pending,
-            patch.object(MUserSearch, "schedule_index_subscriptions_for_discover") as schedule,
-            patch.object(MUserSearch, "save") as save,
-        ):
-            user_search.touch_discover_date()
+    def test_a_reader_following_more_sites_than_a_query_can_exclude_still_gets_neighbours(self):
+        for feed_id, weights in ((1, (1.0, 0.1)), (2, (1.0, 0.4)), (3, (0.2, 1.0))):
+            SearchFeed.index(
+                feed_id, "Feed %s" % feed_id, "https://example.com/rss", "", 5, self.vector(*weights)
+            )
+        SearchFeed.ES().indices.refresh(index=self.INDEX)
+        # More ids than an Elasticsearch terms query takes, with an indexed feed among them.
+        followed = [1] + list(range(1_000_000_000, 1_000_000_000 + SearchFeed.MAX_EXCLUDED_FEEDS + 10))
 
-        pending.assert_called_once_with()
-        schedule.assert_not_called()
-        self.assertTrue(user_search.discover_indexed)
-        self.assertFalse(user_search.discover_indexing)
-        save.assert_called_once()
+        [neighbours] = SearchFeed.nearest_feeds([(self.vector(1.0), followed)], size=10)
+
+        self.assertEqual([feed_id for feed_id, _ in neighbours], [2, 3])
+        self.assertAlmostEqual(neighbours[0][1], self.vector(1.0, 0.4)[0], places=3)
+        self.assertEqual({feed_id for feed_id, _ in SearchFeed.content_vectors([1, 2, 99])}, {1, 2})
