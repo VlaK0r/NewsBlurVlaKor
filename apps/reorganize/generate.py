@@ -96,6 +96,8 @@ INSTRUCTIONS_LIMIT = 4000
 # The model thinks before it answers, and its thinking counts toward this, so it is a backstop that
 # leaves a design call at DESIGN_EFFORT room for its answer, not a budget any call is expected to use.
 MAX_TOKENS = 32000
+# gpt-6-luna's output limit includes reasoning tokens.
+MAX_COMPLETION_TOKENS = 128_000
 # Measured on a 644-site account: at "high" the design call thought for over 100 seconds with no
 # better folders, and at "low" it could ignore the split guidance in LEVEL_GUIDANCE
 # (apps/reorganize/prompts.py). Filing at "medium" was slower and no better than at "low".
@@ -1064,7 +1066,7 @@ def call_model(system, content, schema, effort, timeout=REQUEST_TIMEOUT, retries
     try:
         response = client.chat.completions.create(
             model=OPENAI_MODEL,
-            max_completion_tokens=max(MAX_TOKENS * 5, 16384),
+            max_completion_tokens=min(max(MAX_TOKENS * 5, 16384), MAX_COMPLETION_TOKENS),
             messages=[
                 {"role": "system", "content": system_text},
                 {"role": "user", "content": content},
