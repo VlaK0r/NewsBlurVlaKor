@@ -43,13 +43,14 @@ from collections import Counter, deque
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 
-import anthropic
+import httpx
+import openai
 import redis
 from django.conf import settings
 from django.db import DatabaseError
 from pymongo.errors import PyMongoError
 
-from apps.ask_ai.providers import AnthropicProvider
+from apps.ask_ai.providers import OpenAIProvider
 from apps.reader.models import UserSubscriptionFolders
 from apps.reorganize import icons, prompts, suggest
 from apps.reorganize.decisions import folder_identities
@@ -77,10 +78,10 @@ from apps.reorganize.plan import (
 from apps.reorganize.sites import TOP_LEVEL, dead_sites, folder_label, gather_sites
 from utils import log as logging
 from utils.llm_costs import LLMCostTracker
-from utils.llm_models import ANTHROPIC_MODEL
+from utils.llm_models import OPENAI_MODEL
 
 READY = "ready"
-NO_API_KEY = "no_api_key"  # no Anthropic key is configured, so the model was never called
+NO_API_KEY = "no_api_key"  # no OpenAI key is configured, so the model was never called
 NOTHING_TO_ORGANIZE = "nothing_to_organize"  # no site the model may see, or no folder to file into
 MODEL_DECLINED = "model_declined"  # the model declined or ran out of room before answering
 MODEL_FAILED = "model_failed"  # the call failed, or the answer was not in the expected shape
@@ -150,7 +151,7 @@ REQUEST_RETRIES = 1
 # default.
 CONNECT_TIMEOUT = 5
 # The longest the SDK waits before a retry. It follows a server's retry-after of up to a minute
-# (_calculate_retry_timeout in anthropic/_base_client.py).
+# (_calculate_retry_timeout in openai/_base_client.py).
 RETRY_WAIT = 60
 # The shortest wait for its answer a call is sent with, since a shorter one would cut off answers
 # the model is still writing. A call with less time left than one such attempt is not sent.
@@ -202,7 +203,7 @@ def generate_proposal(
     folder key they could name to its path, or {"code": NO_API_KEY | NOTHING_TO_ORGANIZE |
     MODEL_DECLINED | MODEL_FAILED}.
     """
-    if not AnthropicProvider().is_configured():
+    if not OpenAIProvider().is_configured():
         return {"code": NO_API_KEY}
     tidy = level == "tidy"
     instructions = (instructions or "").strip()[:INSTRUCTIONS_LIMIT]
@@ -372,7 +373,7 @@ def revise_proposal(
     level (_does_the_same), with the same stats a revision that changed something has but those of
     the suggestions it never looked for.
     """
-    if not AnthropicProvider().is_configured():
+    if not OpenAIProvider().is_configured():
         return {"code": NO_API_KEY}
     tidy = level == "tidy"
     request = (request or "").strip()[:INSTRUCTIONS_LIMIT]
@@ -1040,7 +1041,7 @@ def call_limits(time_left):
 
 
 def call_model(system, content, schema, effort, timeout=REQUEST_TIMEOUT, retries=REQUEST_RETRIES):
-    """One request to ANTHROPIC_MODEL whose answer is JSON matching `schema`.
+    """One request to OPENAI_MODEL whose answer is JSON matching `schema`.
 
     Returns {"data": the answer as a dict, or None, "stop_reason", "input_tokens", "output_tokens"}.
     A failed request has stop_reason ERROR_STOP_REASON. A declined or cut off one has no data; a
@@ -1048,71 +1049,88 @@ def call_model(system, content, schema, effort, timeout=REQUEST_TIMEOUT, retries
     `timeout` seconds for the answer, and the SDK retries rate limits, server errors and timeouts on
     its own, `retries` times.
     """
-    # A client made with its own timeout uses it as it is. The SDK works out a timeout of its own
-    # from max_tokens only for a client left at its default (Messages.create in anthropic 0.75).
-    client = anthropic.Anthropic(
-        api_key=settings.ANTHROPIC_API_KEY,
-        timeout=anthropic.Timeout(timeout, connect=CONNECT_TIMEOUT),
+    # Prompt builders return typed system content blocks, some with provider-specific cache metadata.
+    # OpenAI takes one system message, so keep the text and leave the provider-specific metadata out.
+    system_text = "\n\n".join(
+        block["text"]
+        for block in system
+        if isinstance(block, dict) and isinstance(block.get("text"), str)
+    )
+    client = openai.OpenAI(
+        api_key=settings.OPENAI_API_KEY,
+        timeout=httpx.Timeout(timeout, connect=CONNECT_TIMEOUT),
         max_retries=retries,
     )
     try:
-        response = client.messages.create(
-            model=ANTHROPIC_MODEL,
-            max_tokens=MAX_TOKENS,
-            system=system,
-            messages=[{"role": "user", "content": content}],
-            # anthropic 0.75 has no output_config parameter, so it goes in the body. ANTHROPIC_MODEL
-            # has no server-side fallback, so a declined request stays declined.
-            extra_body={
-                "output_config": {"effort": effort, "format": {"type": "json_schema", "schema": schema}},
+        response = client.chat.completions.create(
+            model=OPENAI_MODEL,
+            max_completion_tokens=max(MAX_TOKENS * 5, 16384),
+            messages=[
+                {"role": "system", "content": system_text},
+                {"role": "user", "content": content},
+            ],
+            response_format={
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "reorganize_response",
+                    "strict": True,
+                    "schema": schema,
+                },
             },
+            # Keep the feature's per-call effort setting; the model has no server-side fallback.
+            extra_body={"reasoning_effort": effort},
         )
-    except anthropic.APIStatusError as error:
+    except openai.APIStatusError as error:
         logging.error(" ---> ~FRReorganize model call failed with status %s" % error.status_code)
         return {"data": None, "stop_reason": ERROR_STOP_REASON, "input_tokens": 0, "output_tokens": 0}
-    except anthropic.APIError as error:
+    except openai.APIError as error:
         logging.error(" ---> ~FRReorganize model call failed: %s" % type(error).__name__)
         return {"data": None, "stop_reason": ERROR_STOP_REASON, "input_tokens": 0, "output_tokens": 0}
 
     input_tokens, output_tokens = _usage_tokens(response.usage)
+    choices = getattr(response, "choices", None) or []
+    if not choices:
+        logging.error(" ---> ~FRReorganize model call returned no choices")
+        return {
+            "data": None,
+            "stop_reason": ERROR_STOP_REASON,
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+        }
+
+    choice = choices[0]
+    message = getattr(choice, "message", None)
+    stop_reason = getattr(choice, "finish_reason", None)
+    if stop_reason == "length":
+        stop_reason = "max_tokens"
+    elif stop_reason == "content_filter" or getattr(message, "refusal", None):
+        stop_reason = "refusal"
+
     result = {
         "data": None,
-        "stop_reason": response.stop_reason,
+        "stop_reason": stop_reason or ERROR_STOP_REASON,
         "input_tokens": input_tokens,
         "output_tokens": output_tokens,
     }
-    if response.stop_reason in DECLINED_STOP_REASONS:
-        details = getattr(response, "stop_details", None)
-        category = (
-            details.get("category") if isinstance(details, dict) else getattr(details, "category", None)
-        )
-        logging.info(" ---> ~FYReorganize model call stopped: %s (%s)" % (response.stop_reason, category))
+    if result["stop_reason"] in DECLINED_STOP_REASONS:
+        logging.info(" ---> ~FYReorganize model call stopped: %s" % result["stop_reason"])
         return result
 
-    text = next(
-        (
-            block.text
-            for block in response.content
-            if getattr(block, "type", None) == "text" and isinstance(getattr(block, "text", None), str)
-        ),
-        None,
-    )
+    text = getattr(message, "content", None)
     try:
-        data = json.loads(text) if text is not None else None
-    except ValueError:
+        data = json.loads(text) if isinstance(text, str) else None
+    except (TypeError, ValueError):
         data = None
     result["data"] = data if isinstance(data, dict) else None
     return result
 
-
 class _Run:
     """The model calls of one generate_proposal() run: their tokens and cost, and the progress reports.
 
-    Each call records its own usage once its answer is handed over, priced on its own prompt, since
-    the price per token of ANTHROPIC_MODEL rises for a long prompt (MODEL_PRICING in
-    utils/llm_costs.py) and the calls of a run are each short of that while their sum is not. So every
-    answered call is recorded exactly once, whether the run finishes, fails, or stops waiting for it
-    at its deadline. call_all() makes calls from worker threads, so the run's sums are kept under a
+    Each call records its own usage once its answer is handed over. The model's input and output
+    rates apply to each request, and the run's cost is the sum of those request costs. Every answered
+    call is recorded exactly once, whether the run finishes, fails, or stops waiting for it at its
+    deadline. call_all() makes calls from worker threads, so the run's sums are kept under a
     lock; they count every answer the run has taken. Progress is only ever reported from the thread
     that runs generate_proposal(), so `progress` is never called from two threads at once, and the
     clock is only read there too.
@@ -1147,7 +1165,7 @@ class _Run:
             result = self.model_call(system, content, schema, effort, **limits)
             input_tokens = _token_count(result.get("input_tokens"))
             output_tokens = _token_count(result.get("output_tokens"))
-            cost = LLMCostTracker.calculate_cost(ANTHROPIC_MODEL, input_tokens, output_tokens)
+            cost = LLMCostTracker.calculate_cost(OPENAI_MODEL, input_tokens, output_tokens)
             with self.lock:
                 self.input_tokens += input_tokens
                 self.output_tokens += output_tokens
@@ -1164,8 +1182,8 @@ class _Run:
             # utils/llm_costs.py writes this feature's usage to Redis and MongoDB only, with no Django
             # ORM query, so a worker thread can record it.
             LLMCostTracker.record_usage(
-                provider="anthropic",
-                model=ANTHROPIC_MODEL,
+                provider="openai",
+                model=OPENAI_MODEL,
                 feature=COST_FEATURE,
                 input_tokens=input_tokens,
                 output_tokens=output_tokens,
@@ -1411,14 +1429,11 @@ def _stored_folders(user):
 
 
 def _usage_tokens(usage):
-    """(input tokens, output tokens) of a response. Cached input tokens count as input, so the input
-    count is the whole prompt, the length that picks a price in LLMCostTracker.calculate_cost()."""
-    input_tokens = sum(
-        _token_count(getattr(usage, field, None))
-        for field in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens")
+    """(input tokens, output tokens) from an OpenAI Chat Completions usage object."""
+    return (
+        _token_count(getattr(usage, "prompt_tokens", None)),
+        _token_count(getattr(usage, "completion_tokens", None)),
     )
-    return input_tokens, _token_count(getattr(usage, "output_tokens", None))
-
 
 def _token_count(value):
     return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 0

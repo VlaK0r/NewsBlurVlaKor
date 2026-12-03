@@ -31,7 +31,7 @@ from apps.reorganize.test_derive import assign, moves_of, target
 from apps.rss_feeds.models import Feed, MStory
 from apps.search.models import SearchFeed
 from utils.llm_costs import LLMCostTracker
-from utils.llm_models import ANTHROPIC_MODEL
+from utils.llm_models import OPENAI_MODEL
 
 NO_LOCKS = {"keep": [], "skip": []}
 
@@ -198,7 +198,7 @@ def pick_every_candidate(folders):
     )
 
 
-@override_settings(ANTHROPIC_API_KEY="sk-ant-test-" + "k" * 24)
+@override_settings(OPENAI_API_KEY="sk-test-" + "k" * 24)
 class GenerateTestCase(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="organizer", password="test")
@@ -739,14 +739,14 @@ class Test_Requests(GenerateTestCase):
         self.set_tree([{"Inbox": [gadgets]}, {"Tech": []}])
 
         class Client:
-            """Stands in for anthropic.Anthropic, so the run goes through call_model() and reads the
+            """Stands in for openai.OpenAI, so the run goes through call_model() and reads the
             response the way it reads the SDK's."""
 
             def __init__(self, **options):
-                self.messages = self
+                self.chat = SimpleNamespace(completions=self)
 
             def create(self, **request):
-                schema = request["extra_body"]["output_config"]["format"]["schema"]
+                schema = request["response_format"]["json_schema"]["schema"]
                 if "icons" in schema["properties"]:
                     reply = json.dumps(
                         {"icons": [{"folder": "e1", "set": "lucide", "icon": "cpu", "color": "#1e88e5"}]}
@@ -754,20 +754,16 @@ class Test_Requests(GenerateTestCase):
                 else:
                     reply = json.dumps({"assignments": [assign(gadgets, "e1")]})
                 return SimpleNamespace(
-                    stop_reason="end_turn",
-                    content=[
-                        SimpleNamespace(type="thinking", thinking=""),
-                        SimpleNamespace(type="text", text=reply),
+                    choices=[
+                        SimpleNamespace(
+                            finish_reason="stop",
+                            message=SimpleNamespace(content=reply, refusal=None),
+                        )
                     ],
-                    usage=SimpleNamespace(
-                        input_tokens=1_200,
-                        output_tokens=300,
-                        cache_creation_input_tokens=0,
-                        cache_read_input_tokens=0,
-                    ),
+                    usage=SimpleNamespace(prompt_tokens=1_200, completion_tokens=300),
                 )
 
-        with patch("anthropic.Anthropic", Client):
+        with patch("openai.OpenAI", Client):
             result = generate_proposal(self.user, "tidy", False, "", NO_LOCKS)
 
         self.assertEqual(moves_of(result["proposal"]), [(gadgets, "e0", "e1")])
@@ -1298,11 +1294,8 @@ class Test_Batches(GenerateTestCase):
         # The five assign calls and the icon call.
         result = self.generate("tidy", FakeModel(assign=handler, icons=handler))
 
-        # Each call's prompt is short of the model's long-prompt price, while the six together are
-        # well past it.
-        per_call = LLMCostTracker.calculate_cost(ANTHROPIC_MODEL, 60_000, 1_000)
-        priced_together = LLMCostTracker.calculate_cost(ANTHROPIC_MODEL, 360_000, 6_000)
-        self.assertLess(6 * per_call, priced_together, "the model no longer charges more for a long prompt")
+        # Each call gets its own usage record, and the run's cost is the sum of those six requests.
+        per_call = LLMCostTracker.calculate_cost(OPENAI_MODEL, 60_000, 1_000)
         self.wait_for_workers()
         records = self.new_cost_records()
         self.assertEqual(
@@ -1406,7 +1399,7 @@ class Test_MalformedAnswers(GenerateTestCase):
 
 
 class Test_NothingToAsk(GenerateTestCase):
-    @override_settings(ANTHROPIC_API_KEY="")
+    @override_settings(OPENAI_API_KEY="")
     def test_without_an_api_key_the_model_is_never_called(self):
         self.set_tree([{"Tech": [self.add_site("Gadget Blog")]}])
         model = FakeModel()
