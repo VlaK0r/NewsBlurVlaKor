@@ -359,9 +359,10 @@ def index(request, **kwargs):
             )
         return load_social_page(request, user_id=user.pk, username=request.subdomain, **kwargs)
     if request.user.is_anonymous:
+        if not getattr(settings, "PUBLIC_GUEST_LANDING_ENABLED", True):
+            return HttpResponseRedirect(reverse("login"))
         return welcome(request, **kwargs)
-    else:
-        return dashboard(request, **kwargs)
+    return dashboard(request, **kwargs)
 
 
 def dashboard(request, **kwargs):
@@ -411,6 +412,8 @@ def dashboard(request, **kwargs):
 @ensure_csrf_cookie
 @render_to("reader/dashboard.xhtml")
 def welcome_req(request, **kwargs):
+    if request.user.is_anonymous and not getattr(settings, "PUBLIC_GUEST_LANDING_ENABLED", True):
+        return HttpResponseRedirect(reverse("login"))
     return welcome(request, **kwargs)
 
 
@@ -473,6 +476,9 @@ def login(request):
 @ensure_csrf_cookie
 @render_to("accounts/signup.html")
 def signup(request):
+    if not getattr(settings, "ALLOW_NEW_USER_SIGNUPS", True):
+        return HttpResponseRedirect(reverse("login"))
+
     if request.method == "POST":
         if settings.ENFORCE_SIGNUP_CAPTCHA:
             signup_form = SignupForm(request.POST, prefix="signup")
