@@ -169,6 +169,8 @@ class SignupForm(forms.Form):
         email = self.cleaned_data.get("email", None)
 
         exists = User.objects.filter(username__iexact=username).count()
+        if not exists and not getattr(settings, "ALLOW_NEW_USER_SIGNUPS", True):
+            raise forms.ValidationError(_("New account registration is disabled on this server."))
         if exists:
             user_auth = authenticate(username=username, password=password)
             if not user_auth:

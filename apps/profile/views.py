@@ -230,6 +230,9 @@ def login(request):
 @csrf_exempt
 @ensure_csrf_cookie
 def signup(request):
+    if not getattr(settings, "ALLOW_NEW_USER_SIGNUPS", True):
+        return HttpResponseRedirect(reverse("login"))
+
     form = SignupForm(prefix="signup")
     recaptcha = request.POST.get("g-recaptcha-response", None)
     recaptcha_error = None

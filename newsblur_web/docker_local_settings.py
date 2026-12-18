@@ -49,6 +49,10 @@ if not AUTO_PREMIUM:
     AUTO_PREMIUM_ARCHIVE_NEW_USERS = False
     AUTO_PREMIUM_PRO_NEW_USERS = False
 AUTO_ENABLE_NEW_USERS = True
+
+# This self-hosted instance is for existing users only.
+PUBLIC_GUEST_LANDING_ENABLED = False
+ALLOW_NEW_USER_SIGNUPS = False
 ENFORCE_SIGNUP_CAPTCHA = False
 ENABLE_PUSH = False
 
