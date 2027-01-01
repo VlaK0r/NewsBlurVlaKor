@@ -18,7 +18,8 @@ from django.utils.translation import gettext
 from django.views.decorators.http import require_POST
 
 from apps.discover.models import PopularFeed
-from apps.reader.models import UserSubscription
+from apps.reader import feed_auth
+from apps.reader.models import FeedCredential, UserSubscription
 from apps.rss_feeds.models import Feed, MFeedIcon, MStory
 from apps.search.models import MUserSearch, SearchFeed
 from apps.statistics.rdiscover_usage import RDiscoverUsage
@@ -246,6 +247,26 @@ def _feed_ids_for_url_term(hostname, rest, limit=20):
     return exact_feed_ids, (exact_feed_ids + site_feed_ids)[:limit]
 
 
+def _can_suggest_feed(feed):
+    # Recheck the production rules in apps/rss_feeds/models.py on the current feed.
+    # Search hits can be stale, and URL matches and database fallback bypass the index.
+    if (
+        feed.num_subscribers <= 1
+        or feed.is_authenticated_feed
+        or feed.is_private_branch
+        or feed.is_newsletter
+        or feed.is_webfeed
+        or any(fragment in feed.feed_address for fragment in IGNORE_AUTOCOMPLETE)
+    ):
+        return False
+    try:
+        return all(
+            feed_auth.split_url(url).username is None for url in (feed.feed_address, feed.feed_link) if url
+        )
+    except ValueError:
+        return False
+
+
 @json.json_view
 def feed_autocomplete(request):
     """Autocomplete search for feeds by name or URL."""
@@ -292,21 +313,15 @@ def feed_autocomplete(request):
 
     # Fallback to database search if Elasticsearch returns no results
     if not feed_ids and not url_term:
-        from django.db.models import Q
-
         search_query = query.split()[0] if query.split() else query
-        db_feeds = (
-            Feed.objects.filter(
-                Q(feed_title__icontains=search_query) | Q(feed_address__icontains=search_query)
-            )
-            .exclude(num_subscribers__lte=0)
-            .order_by("-num_subscribers")[:20]
-        )
+        db_feeds = Feed.objects.filter(
+            Q(feed_title__icontains=search_query) | Q(feed_address__icontains=search_query),
+            num_subscribers__gt=1,
+        ).order_by("-num_subscribers")[:20]
         feed_ids = [f.pk for f in db_feeds]
 
     feeds = list(set([Feed.get_by_id(feed_id) for feed_id in feed_ids]))
-    feeds = [feed for feed in feeds if feed and not feed.branch_from_feed]
-    feeds = [feed for feed in feeds if all([x not in feed.feed_address for x in IGNORE_AUTOCOMPLETE])]
+    feeds = [feed for feed in feeds if feed and _can_suggest_feed(feed)]
 
     # Add Site / Discover filters: drop stale and already-subscribed feeds when requested.
     staleness_cutoff = _staleness_cutoff(request)
@@ -392,7 +407,7 @@ def discover_feeds(request, feed_id=None):
     else:
         return {"code": -1, "message": gettext("Missing feed_ids."), "discover_feeds": None, "failed": True}
 
-    feeds = Feed.objects.filter(pk__in=similar_feed_ids)
+    feeds = Feed.objects.filter(pk__in=similar_feed_ids).exclude(feed_address__startswith=feed_auth.PREFIX)
     discover_feeds = defaultdict(dict)
     for feed in feeds:
         discover_feeds[feed.pk]["feed"] = feed.canonical(include_favicon=False, full=True)
@@ -412,7 +427,7 @@ def discover_stories(request, story_hash):
     limit = 5
     offset = (page - 1) * limit
     story, _ = MStory.find_story(story_hash=story_hash)
-    if not story:
+    if not FeedCredential.can_read_story(story, request.user):
         return {"code": -1, "message": gettext("Story not found."), "discover_stories": None, "failed": True}
 
     user_search = MUserSearch.get_user(request.user.pk)
@@ -421,7 +436,9 @@ def discover_stories(request, story_hash):
 
     similar_stories = story.fetch_similar_stories(feed_ids=feed_ids, offset=offset, limit=limit)
     similar_story_hashes = [result["_id"] for result in similar_stories]
-    stories = MStory.objects.filter(story_hash__in=similar_story_hashes)
+    stories = FeedCredential.visible_stories(
+        MStory.objects.filter(story_hash__in=similar_story_hashes), request.user
+    )
     stories = Feed.format_stories(stories)
 
     # Find unsubscribed feeds

@@ -5,6 +5,7 @@ from apps.monitor.views import (
     AppServers,
     AppTimes,
     AskAI,
+    BriefingUsage,
     Classifiers,
     Clustering,
     DbTimes,
@@ -25,6 +26,7 @@ from apps.monitor.views import (
     RedListen,
     Referrals,
     Reorganize,
+    Revenue,
     ScrapingBeeUsage,
     SeoFunnel,
     Stories,
@@ -40,13 +42,18 @@ from apps.monitor.views import (
     WebFeedUsage,
     XApiUsage,
 )
+from apps.monitor.views.newsblur_kasaro import kasaro_usage
+from apps.monitor.views.newsblur_payments import payments
 from apps.oauth.usage import usage_metrics
 
 urlpatterns = [
     path("oauth-usage", usage_metrics, name="oauth_usage"),
+    path("kasaro-usage", kasaro_usage, name="kasaro_usage"),
+    path("payments", payments, name="payments"),
     url(r"^app-servers?$", AppServers.as_view(), name="app_servers"),
     url(r"^app-times?$", AppTimes.as_view(), name="app_times"),
     url(r"^ask-ai?$", AskAI.as_view(), name="ask_ai"),
+    url(r"^briefing/?$", BriefingUsage.as_view(), name="briefing_usage"),
     url(r"^classifiers?$", Classifiers.as_view(), name="classifiers"),
     url(r"^clustering?$", Clustering.as_view(), name="clustering"),
     url(r"^db-times?$", DbTimes.as_view(), name="db_times"),
@@ -67,6 +74,7 @@ urlpatterns = [
     url(r"^load-times?$", LoadTimes.as_view(), name="load_times"),
     url(r"^referrals?$", Referrals.as_view(), name="referrals"),
     url(r"^reorganize$", Reorganize.as_view(), name="reorganize_usage"),
+    url(r"^revenue/?$", Revenue.as_view(), name="revenue"),
     url(r"^scrapingbee-usage?$", ScrapingBeeUsage.as_view(), name="scrapingbee_usage"),
     url(r"^seo-funnel/?$", SeoFunnel.as_view(), name="seo_funnel"),
     url(r"^stories?$", Stories.as_view(), name="stories"),

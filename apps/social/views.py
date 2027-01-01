@@ -14,7 +14,12 @@ from bson.objectid import ObjectId
 from django.conf import settings
 from django.contrib.auth.models import User
 from django.contrib.sites.models import Site
-from django.http import Http404, HttpResponse, HttpResponseForbidden, HttpResponseRedirect
+from django.http import (
+    Http404,
+    HttpResponse,
+    HttpResponseForbidden,
+    HttpResponseRedirect,
+)
 from django.shortcuts import get_object_or_404, render
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -44,7 +49,7 @@ from apps.analyzer.models import (
     sort_classifiers_by_feed,
 )
 from apps.profile.models import Profile
-from apps.reader.models import UserSubscription
+from apps.reader.models import FeedCredential, UserSubscription
 from apps.rss_feeds.models import Feed, MStarredStory, MStory
 from apps.social.models import (
     MActivity,
@@ -70,6 +75,8 @@ from utils import json_functions as json
 from utils import log as logging
 from utils.ratelimit import ratelimit
 from utils.story_functions import (
+    combine_quote_and_comments,
+    extract_shared_quote,
     format_story_link_date__long,
     format_story_link_date__short,
     strip_tags,
@@ -138,7 +145,10 @@ def load_social_stories(request, user_id, username=None):
     now = localtime_for_timezone(datetime.datetime.now(), user.profile.timezone)
 
     # Normalize date filters from user timezone to UTC
-    from apps.reader.views import adjust_read_filter_for_date_range, normalize_date_filters
+    from apps.reader.views import (
+        adjust_read_filter_for_date_range,
+        normalize_date_filters,
+    )
     from utils import log as logging_util
 
     date_filter_start_utc, date_filter_end_utc, date_filter_end_start_utc = normalize_date_filters(
@@ -259,7 +269,7 @@ def load_social_stories(request, user_id, username=None):
     shared_stories = (
         MSharedStory.objects(user_id=user.pk, story_hash__in=story_hashes)
         .hint([("story_hash", 1)])
-        .only("story_hash", "shared_date", "comments")
+        .only("story_hash", "shared_date", "comments", "quote")
     )
     starred_stories = dict(
         [
@@ -269,7 +279,10 @@ def load_social_stories(request, user_id, username=None):
     )
     shared_stories = dict(
         [
-            (story.story_hash, dict(shared_date=story.shared_date, comments=story.comments))
+            (
+                story.story_hash,
+                dict(shared_date=story.shared_date, comments=story.comments, quote=story.quote),
+            )
             for story in shared_stories
         ]
     )
@@ -297,6 +310,10 @@ def load_social_stories(request, user_id, username=None):
             story["shared"] = True
             story["shared_comments"] = strip_tags_preserve_blockquote(
                 shared_stories[story["story_hash"]]["comments"]
+            )
+            story["shared_quote"] = extract_shared_quote(
+                shared_stories[story["story_hash"]]["quote"],
+                shared_stories[story["story_hash"]]["comments"],
             )
 
         story["intelligence"] = {
@@ -431,7 +448,10 @@ def load_river_blurblog(request):
     limit = page * limit - 1
 
     # Normalize date filters from user timezone to UTC
-    from apps.reader.views import adjust_read_filter_for_date_range, normalize_date_filters
+    from apps.reader.views import (
+        adjust_read_filter_for_date_range,
+        normalize_date_filters,
+    )
 
     date_filter_start_utc, date_filter_end_utc, date_filter_end_start_utc = normalize_date_filters(
         date_filter_start, date_filter_end, user.profile.timezone
@@ -528,11 +548,14 @@ def load_river_blurblog(request):
         shared_stories = (
             MSharedStory.objects(user_id=user.pk, story_hash__in=story_hashes)
             .hint([("story_hash", 1)])
-            .only("story_hash", "shared_date", "comments")
+            .only("story_hash", "shared_date", "comments", "quote")
         )
         shared_stories = dict(
             [
-                (story.story_hash, dict(shared_date=story.shared_date, comments=story.comments))
+                (
+                    story.story_hash,
+                    dict(shared_date=story.shared_date, comments=story.comments, quote=story.quote),
+                )
                 for story in shared_stories
             ]
         )
@@ -609,6 +632,10 @@ def load_river_blurblog(request):
             story["shared_date"] = format_story_link_date__long(shared_date, now)
             story["shared_comments"] = strip_tags_preserve_blockquote(
                 shared_stories[story["story_hash"]]["comments"]
+            )
+            story["shared_quote"] = extract_shared_quote(
+                shared_stories[story["story_hash"]]["quote"],
+                shared_stories[story["story_hash"]]["comments"],
             )
             if (
                 shared_stories[story["story_hash"]]["shared_date"] < user.profile.unread_cutoff
@@ -889,7 +916,7 @@ def story_public_comments(request):
         relative_user_id = current_user.pk
 
     story, _ = MStory.find_story(story_feed_id=feed_id, story_id=story_id)
-    if not story:
+    if not FeedCredential.can_read_story(story, request.user):
         return json.json_response(
             request,
             {
@@ -928,7 +955,9 @@ def mark_story_as_shared(request):
     code = 1
     feed_id = int(request.POST["feed_id"])
     story_id = request.POST["story_id"]
-    comments = request.POST.get("comments", "")
+    raw_comments = request.POST.get("comments", "")
+    raw_quote = request.POST.get("quote", None)
+    quote, comments = combine_quote_and_comments(raw_comments, quote=raw_quote)
     source_user_id = request.POST.get("source_user_id")
     relative_user_id = request.POST.get("relative_user_id") or request.user.pk
     post_to_services = request.POST.getlist("post_to_services") or request.POST.getlist("post_to_services[]")
@@ -940,7 +969,7 @@ def mark_story_as_shared(request):
 
     story, original_story_found = MStory.find_story(feed_id, story_id)
 
-    if not story:
+    if not FeedCredential.can_read_story(story, request.user):
         return json.json_response(
             request,
             {
@@ -949,6 +978,7 @@ def mark_story_as_shared(request):
             },
         )
 
+    feed_id = story.story_feed_id
     feed = Feed.get_by_id(feed_id)
     if feed and feed.is_newsletter:
         return json.json_response(
@@ -1010,6 +1040,7 @@ def mark_story_as_shared(request):
             "story_date": story.story_date,
             "user_id": request.user.pk,
             "comments": comments,
+            "quote": quote,
             "has_comments": bool(comments),
         }
         try:
@@ -1038,6 +1069,7 @@ def mark_story_as_shared(request):
         logging.user(request, "~FCSharing ~FM%s: ~SB~FB%s" % (story.story_title[:20], comments[:30]))
     else:
         shared_story.comments = comments
+        shared_story.quote = quote
         shared_story.has_comments = bool(comments)
         shared_story.save()
         logging.user(
@@ -1071,6 +1103,7 @@ def mark_story_as_shared(request):
         )
         story["starred_date"] = format_story_link_date__long(starred_date, now)
     story["shared_comments"] = strip_tags_preserve_blockquote(shared_story["comments"] or "")
+    story["shared_quote"] = shared_story.extracted_quote
     story["shared_by_user"] = True
     story["shared"] = True
     shared_date = localtime_for_timezone(shared_story["shared_date"], request.user.profile.timezone)
@@ -1121,7 +1154,7 @@ def mark_story_as_unshared(request):
 
     story, original_story_found = MStory.find_story(story_feed_id=feed_id, story_id=story_id)
 
-    if not story:
+    if not FeedCredential.can_read_story(story, request.user):
         return json.json_response(
             request,
             {
@@ -1131,7 +1164,9 @@ def mark_story_as_unshared(request):
         )
 
     shared_story = (
-        MSharedStory.objects(user_id=request.user.pk, story_feed_id=feed_id, story_hash=story["story_hash"])
+        MSharedStory.objects(
+            user_id=request.user.pk, story_feed_id=story.story_feed_id, story_hash=story["story_hash"]
+        )
         .limit(1)
         .first()
     )

@@ -1170,6 +1170,22 @@
 			<string>Found %@ feeds that match your description</string>
 		</dict>
 	</dict>
+	<key>%@ min read</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@reading_minutes@</string>
+		<key>reading_minutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>one</key>
+			<string>%@ min read</string>
+			<key>other</key>
+			<string>%@ min read</string>
+		</dict>
+	</dict>
 	<key>%@ changes couldn't be made.</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -2304,6 +2320,22 @@
 			<string>Hides %@ passage in this story</string>
 			<key>other</key>
 			<string>Hides %@ passages in this story</string>
+		</dict>
+	</dict>
+	<key>%@ saves</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@timeless_saves_count@</string>
+		<key>timeless_saves_count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>one</key>
+			<string>%@ save</string>
+			<key>other</key>
+			<string>%@ saves</string>
 		</dict>
 	</dict>
 </dict>

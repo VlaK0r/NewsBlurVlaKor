@@ -14,7 +14,9 @@ from apps.listen import elevenlabs, voices
 from apps.listen.analytics import clamp_report, record_listening
 from apps.listen.manifest import (
     build_manifest,
+    claim_cap_notice_generation,
     first_request,
+    has_active_job,
     load_manifest,
     manifest_allowed,
     notice_audio_request,
@@ -27,7 +29,7 @@ from apps.listen.manifest import (
 )
 from apps.listen.storage import cached_segment, object_key
 from apps.listen.usage import ListenUsageTracker
-from apps.reader.models import UserSubscription
+from apps.reader.models import FeedCredential, UserSubscription
 from apps.rss_feeds.models import Feed, MStarredStory, MStory
 from apps.social.models import MSharedStory, MSocialProfile
 from utils import json_functions as json_functions
@@ -85,12 +87,18 @@ def _preferences_with_voice_choices(request):
     return preferences
 
 
-def _cap_notice_audio_url(user, message, preferences, manifest=None, language=None, voice_id=None):
-    """Build or reuse an S3-cached ElevenLabs stream URL for a cap notice without charging user quota."""
-    notice = notice_audio_request(
-        user, message, preferences, manifest=manifest, language=language, voice_id=voice_id
-    )
-    already_charged = was_charged(user.pk, notice["cache_key"])
+def _cap_notice_audio_url(user, message, preferences, manifest=None):
+    """Build or reuse an S3-cached ElevenLabs stream URL for a cap notice without charging user quota.
+
+    apps/listen/views.py: ignores request voice/language overrides on the capped path and allows at most
+    one uncached cap-notice generation per user per day so a capped reader can't cycle voices for free audio.
+    """
+    notice = notice_audio_request(user, message, preferences, manifest=manifest)
+    key = notice["cache_key"]
+    already_cached = bool(cached_segment(key))
+    already_charged = was_charged(user.pk, key)
+    if not already_cached and not has_active_job(user.pk, key) and not claim_cap_notice_generation(user.pk):
+        return None
     url, cached, _ = stream_job(
         user_id=user.pk,
         text=notice["text"],
@@ -100,7 +108,7 @@ def _cap_notice_audio_url(user, message, preferences, manifest=None, language=No
         fallback_voice_id=notice["fallback_voice_id"],
         voice_settings=notice["voice_settings"],
         language_code=notice["language_code"],
-        key=notice["cache_key"],
+        key=key,
         s3_key=notice["s3_key"],
     )
     if not cached and not already_charged:
@@ -124,6 +132,8 @@ def _can_read_feed(user, feed):
     subscription, and so does a feed with a single subscriber, since it may be that reader's private feed."""
     if not feed:
         return False
+    if feed.is_authenticated_feed:
+        return FeedCredential.can_read(feed, user)
     if UserSubscription.objects.filter(user=user, feed=feed).exists():
         return True
     if feed.is_newsletter:
@@ -156,8 +166,18 @@ def _readable_story(user, story_hash):
     if saved_story:
         return saved_story
     for shared_story in MSharedStory.objects(story_hash=story_hash):
-        if _can_read_blurblog(user, shared_story.user_id):
+        if _can_read_blurblog(user, shared_story.user_id) and FeedCredential.can_read_story(
+            shared_story, user
+        ):
             return shared_story
+    # apps/listen/views.py: Timeless Reads essays are curated public articles that may not exist
+    # in MStory (e.g. Flaneur/backlink ingests or expired RSS items), so allow Listen narration
+    # after standard feed/saved/shared permission checks.
+    from apps.timeless.models import MTimelessStory
+
+    timeless_story = MTimelessStory.objects(story_hash=story_hash, is_active=True).first()
+    if timeless_story:
+        return timeless_story.as_mstory()
     return None
 
 
@@ -234,13 +254,9 @@ def listen_manifest(request):
         tracker.record_denied(reason, story_hash=story_hash)
         audio_url = None
         if reason == "cap_reached":
-            audio_url = _cap_notice_audio_url(
-                request.user,
-                message,
-                preferences,
-                language=request.POST.get("language"),
-                voice_id=request.POST.get("voice_id"),
-            )
+            # apps/listen/views.py: use saved preferences only (ignoring request voice_id/language/voice_choices)
+            # so capped callers cannot cycle voices to force repeated paid ElevenLabs generations.
+            audio_url = _cap_notice_audio_url(request.user, message, _preferences(request.user))
         return _failure(reason, message, tracker, audio_url=audio_url)
 
     manifest = build_manifest(

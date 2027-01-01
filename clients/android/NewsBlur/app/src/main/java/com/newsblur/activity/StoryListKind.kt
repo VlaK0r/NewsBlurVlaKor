@@ -23,8 +23,10 @@ import com.newsblur.service.TryFeedRefreshStatus
 import com.newsblur.util.CustomIconRenderer
 import com.newsblur.util.FeedExt.isAndroidNotifyFocus
 import com.newsblur.util.FeedExt.isAndroidNotifyUnread
+import com.newsblur.util.FeedExt.supportsFeedLogin
 import com.newsblur.util.FeedSet
 import com.newsblur.util.Session
+import com.newsblur.util.TimelessReadsState
 import com.newsblur.util.UIUtils
 import com.newsblur.util.discoverThemePalette
 
@@ -73,6 +75,25 @@ sealed class StoryListKind {
         }
 
         override fun saveSearchFeedId(): String? = saveSearchId
+    }
+
+    class Timeless(
+        private val themeSlug: String?,
+    ) : StoryListKind() {
+        override fun setupToolbar(list: ItemsList) {
+            val base = list.getString(R.string.timeless_reads_title)
+            val themeName = TimelessReadsState.themeNameForSlug(list, themeSlug)
+            val title = if (themeName != null) "$base — $themeName" else base
+            val pill = TimelessReadsState.buildThemePillDrawable(list, themeSlug, list.prefsRepo.getResolvedTheme(list))
+            if (pill != null) {
+                UIUtils.setupToolbar(list, pill, title, false)
+            } else {
+                UIUtils.setupToolbar(list, R.drawable.ic_timeless_reads, title, false)
+            }
+        }
+
+        override fun saveSearchFeedId(): String =
+            if (!themeSlug.isNullOrBlank()) "timeless:$themeSlug" else "trending:timeless_reads"
     }
 
     class Saved(
@@ -256,6 +277,7 @@ sealed class StoryListKind {
             list: ItemsList,
             feed: com.newsblur.domain.Feed,
         ) {
+            list.binding.itemlistFeedLoginNotice.visibility = if (feed.isAuthenticatedFeed) View.VISIBLE else View.GONE
             val customIcon = BlurDatabaseHelper.getFeedIcon(feed.feedId)
             if (customIcon != null) {
                 val iconBitmap = CustomIconRenderer.renderIcon(list, customIcon, UIUtils.dp2px(list, 24))
@@ -280,6 +302,7 @@ sealed class StoryListKind {
             menu.findItem(R.id.menu_mute_feed).isVisible = !isTryFeed && !list.fs.isFilterSaved && feed.active
             menu.findItem(R.id.menu_unmute_feed).isVisible = !isTryFeed && !list.fs.isFilterSaved && !feed.active
             menu.findItem(R.id.menu_choose_folders).isVisible = !isTryFeed && !list.fs.isFilterSaved
+            menu.findItem(R.id.menu_feed_login).isVisible = !isTryFeed && !list.fs.isFilterSaved && feed.supportsFeedLogin()
             val notifyUnread = feed.isAndroidNotifyUnread()
             val notifyFocus = !notifyUnread && feed.isAndroidNotifyFocus()
             menu.findItem(R.id.menu_notifications_disable).isChecked = !notifyUnread && !notifyFocus
@@ -297,6 +320,8 @@ sealed class StoryListKind {
                 R.id.menu_choose_folders -> {
                     ChooseFoldersFragment.newInstance(feed).show(list.supportFragmentManager, "choose-folders")
                 }
+
+                R.id.menu_feed_login -> AddFeedFragment.editLogin(feed).show(list.supportFragmentManager, "feed-login")
 
                 R.id.menu_mute_feed -> {
                     list.feedUtils.muteFeeds(list, setOf(feed.feedId))
@@ -445,6 +470,10 @@ sealed class StoryListKind {
 
                 GoodReadsItemsList::class.java.name -> {
                     Titled(R.drawable.ic_good_reads, R.string.good_reads_title, "trending:good_reads")
+                }
+
+                TimelessReadsItemsList::class.java.name -> {
+                    Timeless(feedSet.timelessThemeSlug)
                 }
 
                 else -> {

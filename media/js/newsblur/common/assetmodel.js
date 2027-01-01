@@ -175,11 +175,17 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
                     if (options.on_abandon) options.on_abandon();
                     return;
                 }
-                NEWSBLUR.log(['AJAX Error', e, e.status, textStatus, errorThrown,
-                    !!error_callback, error_callback, $.isFunction(callback)]);
+                // assetmodel.js: add_url can carry credentials in the address or the sign-in field.
+                var adding_feed = url === '/reader/add_url/';
+                if (adding_feed) {
+                    NEWSBLUR.log(['AJAX Error', url, e.status, textStatus]);
+                } else {
+                    NEWSBLUR.log(['AJAX Error', e, e.status, textStatus, errorThrown,
+                        !!error_callback, error_callback, $.isFunction(callback)]);
+                }
 
                 if (may_retry() && !NEWSBLUR.Globals.debug) {
-                    NEWSBLUR.log(['Retrying...', url, data, !!callback, !!error_callback, options]);
+                    NEWSBLUR.log(['Retrying...', url, adding_feed ? null : data, !!callback, !!error_callback, options]);
                     options.retry = false;
                     self.make_request(url, data, callback, error_callback, options);
                     return;
@@ -226,6 +232,23 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
         var is_auto = theme == 'auto';
 
         if (is_auto) {
+            // assetmodel.js: on unauthenticated pages (welcome/demo), honor the 6-hour theme_toggle.js
+            // override in localStorage so reader.load_theme() does not clobber a visitor's toggle back
+            // to OS dark mode (and keep welcome variant previews light by default).
+            if (!NEWSBLUR.Globals.is_authenticated) {
+                try {
+                    var raw = localStorage.getItem('newsblur:theme');
+                    if (raw) {
+                        var obj = JSON.parse(raw);
+                        if (obj && (obj.theme == 'light' || obj.theme == 'dark') && obj.ts && (Date.now() - obj.ts < 6 * 60 * 60 * 1000)) {
+                            return obj.theme;
+                        }
+                    }
+                } catch (e) {}
+                if (document.body && document.body.classList.contains('NB-welcome-v')) {
+                    return 'light';
+                }
+            }
             if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
                 theme = this.preference('theme_dark') == 'gray' ? "gray" : "dark";
             } else {
@@ -428,7 +451,7 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
         if (story && story.collection && 'read_context' in story.collection) return story.collection.read_context;
         if (fallback !== undefined) return fallback;
         var reader = NEWSBLUR.reader, flags = reader.flags, source = String(reader.active_feed || '');
-        if (flags.starred_view || flags.briefing_view || flags.trending_view) return 'explicit';
+        if (flags.starred_view || flags.briefing_view || flags.trending_view || flags.timeless_view) return 'explicit';
         if (source === 'read' || source === 'river:blurblogs' || source === 'river:global') return null;
         if (/^social:[1-9]\d*$/.test(source)) return this.view_setting(source, 'read_filter') === 'all' ? source : null;
         if (flags.social_view) return null;
@@ -675,14 +698,19 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
         }, this);
 
         if (NEWSBLUR.Globals.is_authenticated) {
-            this.make_request('/social/share_story', {
+            var request_data = {
                 story_id: params.story_id,
                 feed_id: params.story_feed_id,
                 comments: params.comments,
                 source_user_id: params.source_user_id,
                 relative_user_id: params.relative_user_id,
                 post_to_services: params.post_to_services
-            }, pre_callback, error_callback);
+            };
+            // assetmodel.js: Send quote explicitly (including "" to clear) when provided.
+            if (params.quote !== undefined) {
+                request_data.quote = params.quote;
+            }
+            this.make_request('/social/share_story', request_data, pre_callback, error_callback);
         } else {
             error_callback();
         }
@@ -1020,7 +1048,7 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
                 _.each(data.stories, function (story) { story.loaded_read_context = read_context; });
             }
             if (data.feeds) {
-                var river = _.any(['river:', 'social:'], function (prefix) {
+                var river = _.any(['river:', 'social:', 'trending:', 'timeless:'], function (prefix) {
                     return _.isString(feed_id) && _.string.startsWith(feed_id, prefix);
                 });
                 if (river) _.each(data.feeds, function (feed) { feed.temp = true; });
@@ -1072,7 +1100,7 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
                 this.stories.trigger('add', { added: data.stories.length });
             }
 
-            if (data.stories && !data.stories.length) {
+            if (data.stories && !data.stories.length && !(data.has_more && data.next_scan_offset)) {
                 this.stories.no_more_stories = true;
                 this.stories.trigger('no_more_stories');
             }
@@ -1103,7 +1131,8 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
         var pre_callback = _.bind(function (data) {
             var feed = this.feeds.get(data.id);
             if (feed) {
-                feed.set(data);
+                // Statistics can omit the URL that feed_badge_view.js already has for Add.
+                feed.set(data.feed_address ? data : _.omit(data, 'feed_address'));
             } else {
                 this.feeds.add(data);
             }
@@ -1242,13 +1271,6 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
         });
     },
 
-    fetch_briefing_admin: function (page, callback, error_callback) {
-        this.make_request('/briefing/admin/all', { page: page }, callback, error_callback, {
-            'ajax_group': 'feed',
-            'request_type': 'GET'
-        });
-    },
-
     complete_river: function (feed_id, feeds, page, callback) {
         this.make_request('/reader/complete_river', {
             feeds: feeds,
@@ -1288,8 +1310,6 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
             page: page,
             order: this.view_setting(feed_id, 'order'),
             read_filter: this.view_setting(feed_id, 'read_filter'),
-            date_filter_start: options.date_filter_start,
-            date_filter_end: options.date_filter_end,
             query: options.query,
             limit: 5,
             infrequent: false,
@@ -1297,9 +1317,13 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
             dashboard: true,
             on_dashboard: true
         }, options);
+        if (!options.date_filter_start) delete options.date_filter_start;
+        if (!options.date_filter_end) delete options.date_filter_end;
 
         var target_feed_id = this.dashboard_target_river_id(feed_id);
         var is_starred_river = this.is_starred_river_id(feed_id);
+        var is_timeless_river = target_feed_id === 'trending:timeless_reads' ||
+            (_.isString(target_feed_id) && _.string.startsWith(target_feed_id, 'timeless:'));
         dashboard_stories.comparator = function (a, b) {
             var a_time = parseInt(is_starred_river ? (a.get('starred_timestamp') || a.get('story_timestamp')) : a.get('story_timestamp'), 10);
             var b_time = parseInt(is_starred_river ? (b.get('starred_timestamp') || b.get('story_timestamp')) : b.get('story_timestamp'), 10);
@@ -1310,7 +1334,7 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
         };
 
         var pre_callback = function (data) {
-            if (_.string.startsWith(feed_id, 'trending:') || is_starred_river) dashboard_stories.read_context = 'explicit';
+            if (_.string.startsWith(feed_id, 'trending:') || is_timeless_river || is_starred_river) dashboard_stories.read_context = 'explicit';
             else if (feed_id === 'river:global') dashboard_stories.read_context = null;
             else if (/^social:[1-9]\d*$/.test(feed_id)) {
                 dashboard_stories.read_context = self.individual_read_context(data, feed_id, options.read_filter);
@@ -1336,8 +1360,8 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
             }
 
             if (data.feeds) {
-                var river = _.any(['river:', 'social:', 'trending:'], function (prefix) {
-                    return _.isString(feed_id) && _.string.startsWith(feed_id, prefix);
+                var river = _.any(['river:', 'social:', 'trending:', 'timeless:'], function (prefix) {
+                    return _.isString(target_feed_id) && _.string.startsWith(target_feed_id, prefix);
                 });
                 if (river) _.each(data.feeds, function (feed) { feed.temp = true; });
                 self.feeds.add(data.feeds);
@@ -1346,7 +1370,22 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
             callback(data);
         };
 
-        if (_.string.startsWith(feed_id, 'trending:')) {
+        if (is_timeless_river) {
+            // assetmodel.js: Route Timeless Reads dashboard modules (including saved searches) to /timeless/stories.
+            var timeless_params = {
+                page: page,
+                limit: options.limit,
+                theme: _.string.startsWith(target_feed_id, 'timeless:') ? target_feed_id.replace('timeless:', '') : '',
+                read_filter: options.read_filter || 'all'
+            };
+            if (options.query) {
+                timeless_params.query = options.query;
+            }
+            this.make_request('/timeless/stories', timeless_params, pre_callback, error_callback, {
+                'ajax_group': 'dashboard',
+                'request_type': 'GET'
+            });
+        } else if (_.string.startsWith(feed_id, 'trending:')) {
             options.trending_type = feed_id.replace('trending:', '');
             this.make_request('/reader/trending_stories', options, pre_callback, error_callback, {
                 'ajax_group': 'dashboard',
@@ -1486,6 +1525,145 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
             'ajax_group': (page ? 'feed_page' : 'feed'),
             'request_type': 'GET'
         });
+    },
+
+    fetch_timeless_stories: function (feed_id, page, options, callback, error_callback, first_load) {
+        var self = this;
+        options = options || {};
+        var continuations = 0;
+        var max_continuations = 5;
+
+        this.feed_id = feed_id;
+        var base_params = {
+            page: page || 1,
+            theme: options.theme || '',
+            reading_time: options.reading_time || 'all',
+            query: options.query || '',
+            sort: options.sort || '',
+            read_filter: options.read_filter || this.view_setting(feed_id, 'read_filter') || 'all'
+        };
+        if (options.shuffle_seed) {
+            base_params.shuffle_seed = options.shuffle_seed;
+        }
+        if (options.tags && options.tags.length) {
+            base_params['tags[]'] = options.tags;
+        }
+        if (options.exclude_hashes && options.exclude_hashes.length) {
+            base_params['exclude_hashes[]'] = options.exclude_hashes;
+        }
+        if ((page || 1) > 1 && this.timeless_meta && this.timeless_meta.next_scan_offset) {
+            base_params.scan_offset = this.timeless_meta.next_scan_offset;
+        }
+
+        var send_request = function (req_params) {
+            self.make_request('/timeless/stories', req_params, function (data) {
+                if (data) {
+                    var prev_recent = (self.timeless_meta && self.timeless_meta.recent_searches) ||
+                        (self.timeless_themes_data && self.timeless_themes_data.recent_searches) || [];
+                    self.timeless_meta = {
+                        pool: data.pool || [],
+                        profile: data.profile || null,
+                        themes: data.themes || null,
+                        starter_pills: data.starter_pills || [],
+                        recent_searches: Array.isArray(data.recent_searches) ? data.recent_searches : prev_recent,
+                        mode: data.mode || 'top',
+                        semantic_active: !!data.semantic_active,
+                        archive_required: !!data.archive_required,
+                        archive_feature: data.archive_feature || null,
+                        has_more: !!data.has_more,
+                        next_scan_offset: data.next_scan_offset || 0
+                    };
+                }
+                // assetmodel.js: When an unread scan hits its batch cap with 0 stories but more
+                // corpus remains, continue scanning with next_scan_offset before passing an empty
+                // response into load_feed_precallback (which would stop pagination).
+                if (data && data.stories && !data.stories.length && data.has_more &&
+                    data.next_scan_offset && continuations < max_continuations &&
+                    self.feed_id === feed_id) {
+                    continuations += 1;
+                    var next_params = _.extend({}, req_params, { scan_offset: data.next_scan_offset });
+                    send_request(next_params);
+                    return;
+                }
+                self.load_feed_precallback(data, feed_id, callback, first_load);
+            }, error_callback, {
+                'ajax_group': (page > 1 ? 'feed_page' : 'feed'),
+                'request_type': 'GET'
+            });
+        };
+
+        send_request(base_params);
+    },
+
+    fetch_timeless_themes: function (callback, error_callback) {
+        var self = this;
+        this.make_request('/timeless/themes', {}, function (data) {
+            if (data) {
+                self.timeless_themes_data = data;
+                if (Array.isArray(data.recent_searches) && self.timeless_meta) {
+                    self.timeless_meta.recent_searches = data.recent_searches;
+                }
+            }
+            if (callback) callback(data);
+        }, error_callback, {
+            'request_type': 'GET'
+        });
+    },
+
+    delete_timeless_search_history: function (params, callback, error_callback) {
+        var self = this;
+        this.make_request('/timeless/search_history/delete', params || {}, function (data) {
+            if (data && data.code > 0 && Array.isArray(data.recent_searches)) {
+                if (self.timeless_meta) {
+                    self.timeless_meta.recent_searches = data.recent_searches;
+                }
+                if (self.timeless_themes_data) {
+                    self.timeless_themes_data.recent_searches = data.recent_searches;
+                }
+            }
+            if (callback) callback(data);
+        }, error_callback);
+    },
+
+    save_timeless_feedback: function (story_hash, value, callback, error_callback) {
+        var self = this;
+        this.make_request('/timeless/feedback', {
+            story_hash: story_hash,
+            value: value
+        }, function (data) {
+            if (data && data.code > 0) {
+                if (data.profile && self.timeless_meta) {
+                    self.timeless_meta.profile = data.profile;
+                }
+                var story = self.get_story(story_hash);
+                if (story) {
+                    var tl = _.clone(story.get('timeless') || {});
+                    tl.vote = data.value;
+                    story.set({ timeless: tl, recommendation_feedback: data.value });
+                }
+            }
+            if (callback) callback(data);
+        }, error_callback);
+    },
+
+    record_timeless_telemetry: function (payload, callback) {
+        var self = this;
+        this.make_request('/timeless/telemetry', payload, function (data) {
+            if (data && data.profile && self.timeless_meta) {
+                self.timeless_meta.profile = data.profile;
+            }
+            if (callback) callback(data);
+        }, null);
+    },
+
+    update_timeless_interests: function (params, callback, error_callback) {
+        var self = this;
+        this.make_request('/timeless/interests', params, function (data) {
+            if (data && data.profile && self.timeless_meta) {
+                self.timeless_meta.profile = data.profile;
+            }
+            if (callback) callback(data);
+        }, error_callback);
     },
 
     fetch_social_stories: function (feed_id, page, callback, error_callback, first_load) {
@@ -2071,11 +2249,13 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
 
     save_add_url: function (url, folder, callback, options) {
         options = _.extend({ 'auto_active': true }, options);
-        this.make_request('/reader/add_url/', {
+        var params = {
             'url': url,
             'folder': folder,
             'auto_active': options.auto_active
-        }, callback, function (data) {
+        };
+        _.extend(params, _.pick(options, 'feed_auth_type', 'feed_auth_username', 'feed_auth_secret', 'feed_auth_header'));
+        this.make_request('/reader/add_url/', params, callback, function (data) {
             // assetmodel.js: Preserve structured JSON denial fields (such as X usage-billing
             // metadata) without leaking jqXHR fields on transport/network errors.
             var is_server_response = _.isObject(data) && !_.isArray(data) && data.readyState === undefined;
@@ -2358,6 +2538,86 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
         }
     },
 
+    // assetmodel.js: Per-module Dashboard date filters stored in view_settings[feed_id] as dfs/dfe.
+    // Rolling preset tokens (1d/1w/1m/1y) resolve fresh each day; YYYY-MM-DD strings stay pinned.
+    DASHBOARD_DATE_PRESET_DAYS: {
+        '1d': 1,
+        '1w': 7,
+        '1m': 30,
+        '1y': 365
+    },
+
+    resolve_date_filter_value: function (val) {
+        if (!val) return '';
+        var days = this.DASHBOARD_DATE_PRESET_DAYS[val];
+        if (days) {
+            var past_date = new Date(new Date().getTime() - days * 24 * 60 * 60 * 1000);
+            return past_date.toISOString().split('T')[0];
+        }
+        return /^\d{4}-\d{2}-\d{2}$/.test(val) ? val : '';
+    },
+
+    dashboard_date_filter: function (feed_id) {
+        if (!NEWSBLUR.Globals || !NEWSBLUR.Globals.is_archive) {
+            return { start: '', end: '', resolved_start: '', resolved_end: '', label: '' };
+        }
+        var settings = NEWSBLUR.Preferences && NEWSBLUR.Preferences.view_settings &&
+            NEWSBLUR.Preferences.view_settings[feed_id + ''];
+        var raw_start = (settings && _.isObject(settings) && settings.dfs) || '';
+        var raw_end = (settings && _.isObject(settings) && settings.dfe) || '';
+        var resolved_start = this.resolve_date_filter_value(raw_start);
+        var resolved_end = this.resolve_date_filter_value(raw_end);
+        var label = '';
+
+        if (resolved_start && resolved_end) {
+            label = (this.DASHBOARD_DATE_PRESET_DAYS[raw_start] ? raw_start : resolved_start) +
+                ' \u2013 ' +
+                (this.DASHBOARD_DATE_PRESET_DAYS[raw_end] ? raw_end : resolved_end);
+        } else if (resolved_start) {
+            label = this.DASHBOARD_DATE_PRESET_DAYS[raw_start] ?
+                interpolate(gettext("Past %(range)s"), { range: raw_start }, true) :
+                '\u2265 ' + resolved_start;
+        } else if (resolved_end) {
+            label = this.DASHBOARD_DATE_PRESET_DAYS[raw_end] ?
+                '>' + raw_end :
+                '\u2264 ' + resolved_end;
+        }
+
+        return {
+            start: raw_start,
+            end: raw_end,
+            resolved_start: resolved_start,
+            resolved_end: resolved_end,
+            label: label
+        };
+    },
+
+    set_dashboard_date_filter: function (feed_id, start, end, callback) {
+        var key = feed_id + '';
+        var view_settings = _.clone(NEWSBLUR.Preferences.view_settings[key]) || {};
+        if (_.isString(view_settings)) {
+            view_settings = { 'view': view_settings };
+        }
+        var next_start = start || '';
+        var next_end = end || '';
+        if (next_start) {
+            view_settings.dfs = next_start;
+        } else {
+            delete view_settings.dfs;
+        }
+        if (next_end) {
+            view_settings.dfe = next_end;
+        } else {
+            delete view_settings.dfe;
+        }
+        NEWSBLUR.Preferences.view_settings[key] = view_settings;
+        this.make_request('/profile/set_view_setting', {
+            feed_id: key,
+            feed_dashboard_date_filter_start_setting: next_start,
+            feed_dashboard_date_filter_end_setting: next_end
+        }, callback, null);
+    },
+
     // assetmodel.js: the phone's layout menu (views/mobile_layout_popover.js) picks list, page or
     // grid (common/mobile_utils.js phone_layout). view_setting's write path skips layouts that
     // render the same list, which keeps the reader from turning a split feed into a list, so a
@@ -2383,18 +2643,125 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
         }, null, null);
     },
 
-    clear_view_settings: function (view_setting_type, callback) {
+    // assetmodel.js: per-feed/folder style + variant override keys stored inside Profile.view_settings.
+    STYLE_VIEW_SETTING_MAP: {
+        split: { style: 'sp', variant: 'spv', post_style: 'feed_style_split_setting', post_variant: 'feed_style_split_variant_setting', clear_type: 'style_split' },
+        titles: { style: 'st', variant: 'stv', post_style: 'feed_style_titles_setting', post_variant: 'feed_style_titles_variant_setting', clear_type: 'style_titles' },
+        magazine: { style: 'sm', variant: 'smv', post_style: 'feed_style_magazine_setting', post_variant: 'feed_style_magazine_variant_setting', clear_type: 'style_magazine' },
+        grid: { style: 'sg', variant: 'sgv', post_style: 'feed_style_grid_setting', post_variant: 'feed_style_grid_variant_setting', clear_type: 'style_grid' },
+        detail: { style: 'sd', variant: 'sdv', post_style: 'feed_style_detail_setting', post_variant: 'feed_style_detail_variant_setting', clear_type: 'style_detail' }
+    },
+
+    // assetmodel.js: returns { style, variant } when feed_id overrides area_name's style, else null.
+    style_override: function (feed_id, area_name) {
+        if (!feed_id && feed_id !== 0) return null;
+        var map = this.STYLE_VIEW_SETTING_MAP[area_name];
+        if (!map) return null;
+        var entry = NEWSBLUR.Preferences.view_settings && NEWSBLUR.Preferences.view_settings[feed_id + ''];
+        if (!entry || _.isString(entry) || !entry[map.style]) return null;
+        return {
+            style: entry[map.style],
+            variant: entry[map.variant] || 'default'
+        };
+    },
+
+    // assetmodel.js: saves a per-feed/folder style + variant override into Profile.view_settings.
+    set_style_override: function (feed_id, area_name, style_name, variant_id, callback) {
+        if ((!feed_id && feed_id !== 0) || !style_name) return;
+        var map = this.STYLE_VIEW_SETTING_MAP[area_name];
+        if (!map) return;
+        NEWSBLUR.Preferences.view_settings = NEWSBLUR.Preferences.view_settings || {};
+        var key = feed_id + '';
+        var current = NEWSBLUR.Preferences.view_settings[key];
+        var view_settings = _.isString(current) ? { 'v': current } : (_.clone(current) || {});
+        var resolved_variant = variant_id || 'default';
+        view_settings[map.style] = style_name;
+        view_settings[map.variant] = resolved_variant;
+        NEWSBLUR.Preferences.view_settings[key] = view_settings;
+
+        if (!NEWSBLUR.Globals.is_authenticated) {
+            if (callback) callback({ code: 1, view_settings: NEWSBLUR.Preferences.view_settings });
+            return;
+        }
+        var params = { 'feed_id': key };
+        params[map.post_style] = style_name;
+        params[map.post_variant] = resolved_variant;
+        this.make_request('/profile/set_view_setting', params, callback, null);
+    },
+
+    // assetmodel.js: clears a per-feed/folder style + variant override for one area.
+    clear_style_override: function (feed_id, area_name, callback) {
+        var map = this.STYLE_VIEW_SETTING_MAP[area_name];
+        if (!map) return;
+        this.clear_view_settings(map.clear_type, callback, feed_id);
+    },
+
+    // assetmodel.js: true when this feed/folder has an explicit layout override differing from
+    // the account's global story_layout default (shown under View in views/appearance_popover.js).
+    has_layout_override: function (feed_id) {
+        if (!feed_id) return false;
+        var feed = NEWSBLUR.Preferences.view_settings && NEWSBLUR.Preferences.view_settings[feed_id + ''];
+        if (!feed || _.isString(feed) || !feed['l']) return false;
+        var default_layout = NEWSBLUR.Preferences['story_layout'] || 'split';
+        var is_mobile = (NEWSBLUR.reader && NEWSBLUR.reader.flags && NEWSBLUR.reader.flags.mobile) ||
+            (typeof $ !== 'undefined' && $('body').hasClass('NB-mobile'));
+        if (is_mobile && NEWSBLUR.mobile_utils) {
+            return NEWSBLUR.mobile_utils.mobile_story_layout(feed['l']) !=
+                NEWSBLUR.mobile_utils.mobile_story_layout(default_layout);
+        }
+        return feed['l'] != default_layout;
+    },
+
+    clear_view_settings: function (view_setting_type, callback, feed_id) {
+        var style_clear_keys = {
+            style_split: ['sp', 'spv'],
+            style_titles: ['st', 'stv'],
+            style_magazine: ['sm', 'smv'],
+            style_grid: ['sg', 'sgv'],
+            style_detail: ['sd', 'sdv']
+        };
+        var delete_from_entry = function (entry) {
+            if (!entry || _.isString(entry)) return;
+            if (view_setting_type in style_clear_keys) {
+                _.each(style_clear_keys[view_setting_type], function (k) { delete entry[k]; });
+            } else if (view_setting_type == 'style') {
+                _.each(style_clear_keys, function (keys) {
+                    _.each(keys, function (k) { delete entry[k]; });
+                });
+            } else {
+                var key = view_setting_type ? view_setting_type.substr(0, 1) : null;
+                if (key) delete entry[key];
+                if (view_setting_type == 'order') delete entry['r'];
+            }
+        };
+        if (NEWSBLUR.Preferences.view_settings) {
+            if (feed_id || feed_id === 0) {
+                delete_from_entry(NEWSBLUR.Preferences.view_settings[feed_id + '']);
+            } else if (view_setting_type) {
+                _.each(NEWSBLUR.Preferences.view_settings, delete_from_entry);
+            }
+        }
+        if (!NEWSBLUR.Globals.is_authenticated) {
+            if (callback) callback({ view_settings: NEWSBLUR.Preferences.view_settings, removed: feed_id ? 1 : 0 });
+            return;
+        }
         var pre_callback = _.bind(function (data) {
             if (data.view_settings) {
                 NEWSBLUR.Preferences.view_settings = data.view_settings;
             }
-            callback(data);
+            if (callback) callback(data);
         }, this);
 
-        this.make_request('/profile/clear_view_setting', {
-            view_setting_type: view_setting_type
-        }, pre_callback, null);
-
+        // assetmodel.js: use layout_feed for single-feed layout clears so older production servers
+        // that ignore feed_id do not wipe layout overrides across every feed in the account.
+        var has_feed_id = Boolean(feed_id || feed_id === 0);
+        var params = {
+            view_setting_type: (view_setting_type == 'layout' && has_feed_id) ? 'layout_feed' : view_setting_type
+        };
+        if (has_feed_id) {
+            params.feed_id = feed_id + '';
+        }
+        this.make_request('/profile/clear_view_setting', params, pre_callback, null);
     },
 
     collapsed_folders: function (folder_title, is_collapsed, callback) {
@@ -2594,10 +2961,10 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
     save_exception_retry: function (feed_id, callback, error_callback) {
         var self = this;
         var feed = this.feeds.get(feed_id);
-        if (!feed) return;
+        if (!feed) return error_callback();
 
         var pre_callback = function (data) {
-            // NEWSBLUR.log(['refresh_feed pre_callback', data]);
+            if (!data || !data.feeds) return error_callback(data);
             self.post_refresh_feeds(data, callback);
         };
 
@@ -2605,7 +2972,11 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
             'feed_id': feed_id,
             'reset_fetch': !!(feed.get('has_feed_exception') ||
                 feed.get('has_page_exception'))
-        }, pre_callback, error_callback);
+        }, pre_callback, error_callback, {
+            timeout: 60000,
+            retry: false,
+            on_abandon: error_callback
+        });
     },
 
     save_exception_change_feed_link: function (feed_id, feed_link, callback, error_callback) {
@@ -2646,11 +3017,13 @@ NEWSBLUR.AssetModel = Backbone.Router.extend({
         }
     },
 
-    save_feed_chooser: function (approved_feeds, callback) {
+    save_feed_chooser: function (approved_feeds, callback, mute_all) {
         if (NEWSBLUR.Globals.is_authenticated) {
-            this.make_request('/reader/save_feed_chooser', {
+            var params = {
                 'approved_feeds': approved_feeds && _.select(approved_feeds, function (f) { return f; })
-            }, callback);
+            };
+            if (mute_all === true) params.mute_all = true;
+            this.make_request('/reader/save_feed_chooser', params, callback);
         } else {
             if ($.isFunction(callback)) callback();
         }

@@ -17,6 +17,8 @@ from django.conf import settings
 from django.core.signing import BadSignature, Signer
 from django.utils.deprecation import MiddlewareMixin
 
+from apps.static import manual
+from utils import json_functions
 from utils import log as logging
 
 ACQ_COOKIE_NAME = "nb_acq"
@@ -27,7 +29,27 @@ REDIS_VISIT_PAGE_TOTAL = "seo:visits:page:total"
 REDIS_VISIT_CHANNEL_TOTAL = "seo:visits:channel:total"
 REDIS_VISIT_PAGE_DAY_PREFIX = "seo:visits:page:day:"
 REDIS_VISIT_CHANNEL_DAY_PREFIX = "seo:visits:channel:day:"
+REDIS_AI_CRAWL_BOT_TOTAL = "seo:ai_crawl:bot:total"
+REDIS_AI_CRAWL_BOT_DAY_PREFIX = "seo:ai_crawl:bot:day:"
+REDIS_AI_CRAWL_PAGE_TOTAL = "seo:ai_crawl:page:total"
+REDIS_AI_CRAWL_PAGE_DAY_PREFIX = "seo:ai_crawl:page:day:"
+REDIS_LLMS_TXT_TOTAL = "seo:llms_txt:total"
+REDIS_LLMS_TXT_DAY_PREFIX = "seo:llms_txt:day:"
 REDIS_DAILY_TTL_SECONDS = 90 * 24 * 60 * 60  # 90 days
+
+# Only the main public site counts toward SEO landing visits; blurblog subdomains
+# (`<username>.newsblur.com`) route through `index` too and must not inflate `home` visits.
+PUBLIC_SITE_SUBDOMAINS = frozenset(("", "www"))
+NON_INDEXABLE_SUBDOMAINS = frozenset(("staging", "hstaging", "dev", "beta"))
+NOINDEX_URL_NAMES = frozenset(
+    (
+        "profile-delete-account",
+        "profile-forgot-password",
+        "profile-forgot-password-return",
+        "opml-upload",
+        "opml-export",
+    )
+)
 
 # Strictly bounded channel enum for Prometheus labels (apps/static/acquisition.py).
 CHANNELS = (
@@ -40,6 +62,29 @@ CHANNELS = (
     "direct",
     "app",
 )
+
+# Strictly bounded AI crawler labels for AEO Prometheus tracking (apps/static/acquisition.py).
+AI_CRAWLERS = (
+    "oai_searchbot",
+    "chatgpt_user",
+    "gptbot",
+    "claude_searchbot",
+    "claude_user",
+    "claudebot",
+    "perplexitybot",
+    "perplexity_user",
+    "google_extended",
+    "applebot",
+    "meta_external",
+    "amazonbot",
+    "ccbot",
+)
+
+LLMS_FILES = ("llms_txt", "llms_full_txt")
+URL_NAME_TO_LLMS_FILE = {
+    "llms-txt": "llms_txt",
+    "llms-full-txt": "llms_full_txt",
+}
 
 # Strictly bounded canonical landing-page keys mapped from Django url_name and GSC paths.
 URL_NAME_TO_PAGE = {
@@ -62,26 +107,35 @@ URL_NAME_TO_PAGE = {
     "feature-discover": "feature_discover",
     "feature-reorganize": "feature_reorganize",
     "feature-reddit-and-x": "feature_reddit_and_x",
+    "feature-youtube": "feature_youtube",
+    "feature-import": "feature_import",
     "pricing": "pricing",
     "pricing-premium": "pricing_premium",
     "pricing-archive": "pricing_archive",
     "pricing-pro": "pricing_pro",
     "faq": "faq",
     "what-is-rss": "what_is_rss",
+    "best-rss-reader": "best_rss_reader",
     "integrations": "integrations",
+    # acquisition.py: /compare/feedly and /compare/inoreader now redirect to the alternative pages, so no new
+    # visit lands on them. Their keys stay here and in PATH_TO_PAGE so accounts that signed up from them, and
+    # Search Console rows for the old addresses, keep their own line in the funnel instead of joining "other".
     "compare-feedly": "compare_feedly",
     "compare-inoreader": "compare_inoreader",
     "compare-readwise": "compare_readwise",
     "compare-the-old-reader": "compare_the_old_reader",
     "compare-feedbin": "compare_feedbin",
+    "compare-rss-readers": "compare_rss_readers",
     "alt-feedly": "alt_feedly",
     "alt-google-reader": "alt_google_reader",
     "alt-open-source": "alt_open_source",
     "alt-inoreader": "alt_inoreader",
     "alt-self-hosted": "alt_self_hosted",
+    "alt-flipboard-google-news": "alt_flipboard_google_news",
     "ios-static": "ios",
     "mac-static": "mac",
     "android-static": "android",
+    "web-windows-linux": "web_windows_linux",
     "about": "about",
     "press": "press",
     "api": "api",
@@ -107,49 +161,94 @@ PATH_TO_PAGE = {
     "/features/discover": "feature_discover",
     "/features/reorganize": "feature_reorganize",
     "/features/reddit-and-x": "feature_reddit_and_x",
+    "/features/youtube": "feature_youtube",
+    "/features/import": "feature_import",
     "/pricing": "pricing",
     "/pricing/premium": "pricing_premium",
     "/pricing/archive": "pricing_archive",
     "/pricing/pro": "pricing_pro",
     "/faq": "faq",
     "/what-is-rss": "what_is_rss",
+    "/best-rss-reader": "best_rss_reader",
     "/integrations": "integrations",
     "/compare/feedly": "compare_feedly",
     "/compare/inoreader": "compare_inoreader",
     "/compare/readwise-reader": "compare_readwise",
     "/compare/the-old-reader": "compare_the_old_reader",
     "/compare/feedbin": "compare_feedbin",
+    "/compare/rss-readers": "compare_rss_readers",
     "/alternative/feedly": "alt_feedly",
     "/alternative/google-reader": "alt_google_reader",
     "/alternative/open-source-rss-reader": "alt_open_source",
     "/alternative/inoreader": "alt_inoreader",
     "/alternative/self-hosted-rss-reader": "alt_self_hosted",
+    "/alternative/flipboard-and-google-news": "alt_flipboard_google_news",
     "/ios": "ios",
     "/iphone": "ios",
     "/ipad": "ios",
     "/mac": "mac",
     "/macos": "mac",
     "/android": "android",
+    "/web-windows-linux": "web_windows_linux",
     "/about": "about",
     "/press": "press",
     "/api": "api",
     "/contact": "contact",
 }
 
-TRACKED_PAGES = tuple(dict.fromkeys(URL_NAME_TO_PAGE.values())) + ("other",)
+TRACKED_PAGES = tuple(dict.fromkeys(URL_NAME_TO_PAGE.values())) + ("app", "other")
+AI_CRAWL_PAGES = tuple(dict.fromkeys(URL_NAME_TO_PAGE.values())) + LLMS_FILES
 
 PAID_TIERS = ("premium", "archive", "archive_extra", "pro")
+
+# acquisition.py: what a visitor came for, named by the manual page they used (apps/static/manual.py).
+# A new account gets it as the `signup_intent` preference, which the reader opens on first load
+# (media/js/newsblur/reader/reader_signup_intent.js).
+SIGNUP_INTENT_PREFERENCE = "signup_intent"
+SIGNUP_INTENTS = frozenset(page.intent for page in manual.ORDERED_PAGES if page.intent)
+LANDING_PAGE_INTENTS = {
+    URL_NAME_TO_PAGE[page.url_name]: page.intent
+    for page in manual.ORDERED_PAGES
+    if page.intent and page.url_name in URL_NAME_TO_PAGE
+}
 
 BOT_UA_RE = re.compile(
     r"(bot\b|crawler|spider|slurp|mediapartners|bingpreview|headless|phantomjs|puppeteer|"
     r"playwright|selenium|curl/|wget/|python-requests|python-urllib|httpx/|aiohttp|go-http-client|"
     r"java/|okhttp|libwww|lwp-trivial|scrapy|prometheus|nagios|pingdom|uptimerobot|statuscake|"
-    r"datadog|newrelic|haproxy|kube-probe|lighthouse|pagespeed|gtmetrix|facebookexternalhit|"
-    r"facebot|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|pinterest|"
-    r"applebot|gptbot|oai-searchbot|chatgpt-user|claudebot|anthropic-ai|perplexitybot|"
+    r"uptime-kuma|datadog|newrelic|haproxy|kube-probe|lighthouse|pagespeed|gtmetrix|"
+    r"facebookexternalhit|facebot|twitterbot|slackbot|discordbot|whatsapp|telegrambot|linkedinbot|"
+    r"pinterest|applebot|gptbot|oai-searchbot|chatgpt-user|claude-searchbot|claude-user|claudebot|"
+    r"anthropic-ai|perplexitybot|perplexity-user|google-extended|duckassistbot|mistralai-user|"
+    r"cohere-ai|youbot|diffbot|omgili|timpibot|imagesiftbot|amazonbot|meta-external|meta-webindexer|"
     r"bytespider|ahrefsbot|semrushbot|mj12bot|dotbot|yandex|baiduspider|sogou|duckduckbot|"
-    r"petalbot|ccbot|ia_archiver|archive\.org_bot|newsblur feed fetcher|newsblur page fetcher)",
+    r"petalbot|ccbot|ia_archiver|archive\.org_bot|barkrowler|seranking|aiwebindex|usscan|"
+    r"netsvc|5wh\.news|rust-rescue|axios/|undici|node-fetch|guzzle|feedfetcher|feedparser|"
+    r"freshrss|miniflux|netnewswire|zgrab|censys|shodan|masscan|nuclei|nikto|sqlmap|wpscan|"
+    r"newsblur feed fetcher|newsblur page fetcher|\b(?:scan|probe|monitor|checker|validator|"
+    r"fetcher|indexer|scraper)\b)",
     re.IGNORECASE,
+)
+
+BROWSER_UA_RE = re.compile(
+    r"(AppleWebKit/|Gecko/|Chrome/|Firefox/|Safari/|Edg/|OPR/|CriOS/|FxiOS/|SamsungBrowser/|Trident/|MSIE )",
+    re.IGNORECASE,
+)
+
+AI_CRAWLER_PATTERNS = (
+    ("oai_searchbot", re.compile(r"OAI-SearchBot", re.IGNORECASE)),
+    ("chatgpt_user", re.compile(r"ChatGPT-User", re.IGNORECASE)),
+    ("gptbot", re.compile(r"GPTBot", re.IGNORECASE)),
+    ("claude_searchbot", re.compile(r"Claude-SearchBot", re.IGNORECASE)),
+    ("claude_user", re.compile(r"Claude-User", re.IGNORECASE)),
+    ("claudebot", re.compile(r"ClaudeBot|anthropic-ai", re.IGNORECASE)),
+    ("perplexity_user", re.compile(r"Perplexity-User", re.IGNORECASE)),
+    ("perplexitybot", re.compile(r"PerplexityBot", re.IGNORECASE)),
+    ("google_extended", re.compile(r"Google-Extended", re.IGNORECASE)),
+    ("applebot", re.compile(r"Applebot", re.IGNORECASE)),
+    ("meta_external", re.compile(r"meta-external(?:agent|fetcher)|meta-webindexer", re.IGNORECASE)),
+    ("amazonbot", re.compile(r"Amazonbot", re.IGNORECASE)),
+    ("ccbot", re.compile(r"CCBot", re.IGNORECASE)),
 )
 
 AI_SEARCH_HOSTS = (
@@ -157,11 +256,21 @@ AI_SEARCH_HOSTS = (
     "chat.openai.com",
     "perplexity.ai",
     "claude.ai",
+    "claude.com",
     "gemini.google.com",
     "copilot.microsoft.com",
+    "meta.ai",
+    "grok.com",
+    "chat.mistral.ai",
+    "deepseek.com",
+    "poe.com",
+    "searchgpt.com",
     "phind.com",
     "you.com",
     "kagi.com",
+    "andi.co",
+    "felo.ai",
+    "genspark.ai",
 )
 
 ORGANIC_SEARCH_HOSTS = (
@@ -216,13 +325,41 @@ NOISE_QUERY_RE = re.compile(
     r"do not call any more tools|symbols_analyzed)",
     re.IGNORECASE,
 )
+BRANDED_QUERY_RE = re.compile(r"\b(?:news\s*blur|newsbluer|newblur|newsblue)\b", re.IGNORECASE)
+
+
+def classify_ai_crawler(user_agent: str) -> str:
+    """Return a bounded AI crawler label if the User-Agent matches a known AI bot, else ''."""
+    ua = (user_agent or "").strip()
+    if not ua:
+        return ""
+    for label, pattern in AI_CRAWLER_PATTERNS:
+        if pattern.search(ua):
+            return label
+    return ""
 
 
 def is_bot_user_agent(user_agent: str) -> bool:
     ua = (user_agent or "").strip()
     if not ua:
         return True
-    return bool(BOT_UA_RE.search(ua))
+    if BOT_UA_RE.search(ua):
+        return True
+    # Reject bare "Mozilla/5.0", "node", and non-browser probes that omit a real rendering engine token.
+    if not BROWSER_UA_RE.search(ua):
+        return True
+    return False
+
+
+def _extract_subdomain(request) -> str:
+    """Return the lowercase subdomain for request, falling back to HTTP_HOST for *.newsblur.com."""
+    sub = (getattr(request, "subdomain", None) or "").lower().strip(".")
+    if sub:
+        return sub
+    host = (request.META.get("HTTP_HOST") or "").split(":", 1)[0].lower().strip(".")
+    if host.endswith(".newsblur.com"):
+        return host[: -len(".newsblur.com")]
+    return ""
 
 
 def canonical_page_for_url_name(url_name: str) -> str:
@@ -297,6 +434,28 @@ def classify_referrer(referrer_host: str, utm_medium: str = "", utm_source: str 
     return "referral"
 
 
+def clean_intent(value):
+    """The intent if it is one the manual defines, else None. Anything else never reaches a cookie or an account."""
+    return value if value in SIGNUP_INTENTS else None
+
+
+def intent_from_cookie(decoded):
+    """What the visitor behind a decoded first-touch cookie came for. A sign-up button's intent wins;
+    otherwise the page they first landed on says what they want."""
+    if decoded is None:
+        return None
+    return decoded["intent"] or LANDING_PAGE_INTENTS.get(decoded["landing_page"])
+
+
+def expected_signup_intent(request):
+    """The intent a sign-up from this request would save, so the homepage form can name it
+    (apps/reader/views.py welcome). A button's ?intent= only reaches the cookie with this response."""
+    button_intent = clean_intent(request.GET.get("intent"))
+    if button_intent:
+        return button_intent
+    return intent_from_cookie(decode_acquisition_cookie(request.COOKIES.get(ACQ_COOKIE_NAME)))
+
+
 def _clean_utm(value: str) -> str:
     cleaned = re.sub(r"[^A-Za-z0-9._:/ -]+", "", (value or "").strip())
     return cleaned[:64]
@@ -327,6 +486,7 @@ def decode_acquisition_cookie(cookie_value: str):
         landing_page = "other"
     if channel not in CHANNELS:
         channel = "direct"
+    timestamp = data.get("ts")
     return {
         "landing_page": landing_page,
         "referrer_host": str(data.get("rh") or "")[:64],
@@ -334,7 +494,33 @@ def decode_acquisition_cookie(cookie_value: str):
         "utm_source": _clean_utm(str(data.get("us") or "")),
         "utm_medium": _clean_utm(str(data.get("um") or "")),
         "utm_campaign": _clean_utm(str(data.get("uc") or "")),
+        "intent": clean_intent(data.get("in")),
+        "timestamp": timestamp if isinstance(timestamp, int) else int(time.time()),
     }
+
+
+def set_acquisition_cookie(response, decoded: dict) -> None:
+    """Write the first-touch cookie from decoded values, as decode_acquisition_cookie returns them."""
+    payload = {
+        "lp": decoded["landing_page"],
+        "rh": decoded["referrer_host"],
+        "ch": decoded["channel"],
+        "us": decoded["utm_source"],
+        "um": decoded["utm_medium"],
+        "uc": decoded["utm_campaign"],
+        "ts": decoded["timestamp"],
+    }
+    if decoded.get("intent"):
+        payload["in"] = decoded["intent"]
+    response.set_cookie(
+        ACQ_COOKIE_NAME,
+        encode_acquisition_cookie(payload),
+        max_age=ACQ_COOKIE_MAX_AGE,
+        domain=settings.SESSION_COOKIE_DOMAIN,
+        secure=settings.SESSION_COOKIE_SECURE,
+        httponly=True,
+        samesite="Lax",
+    )
 
 
 def _analytics_redis():
@@ -366,6 +552,48 @@ def record_public_visit(page: str, channel: str, now=None) -> None:
         pass
 
 
+def record_ai_crawler_hit(bot: str, page: str, now=None) -> None:
+    """Increment bounded Redis counters for an AI crawler fetch of a public page or llms.txt file."""
+    if bot not in AI_CRAWLERS:
+        return
+    if page not in AI_CRAWL_PAGES:
+        page = "other"
+    now = now or datetime.datetime.utcnow()
+    day_key = now.strftime("%Y-%m-%d")
+    bot_day_key = f"{REDIS_AI_CRAWL_BOT_DAY_PREFIX}{day_key}"
+    page_day_key = f"{REDIS_AI_CRAWL_PAGE_DAY_PREFIX}{day_key}"
+    try:
+        r = _analytics_redis()
+        pipe = r.pipeline(transaction=False)
+        pipe.hincrby(REDIS_AI_CRAWL_BOT_TOTAL, bot, 1)
+        pipe.hincrby(REDIS_AI_CRAWL_PAGE_TOTAL, page, 1)
+        pipe.hincrby(bot_day_key, bot, 1)
+        pipe.expire(bot_day_key, REDIS_DAILY_TTL_SECONDS)
+        pipe.hincrby(page_day_key, page, 1)
+        pipe.expire(page_day_key, REDIS_DAILY_TTL_SECONDS)
+        pipe.execute()
+    except redis.RedisError:
+        pass
+
+
+def record_llms_txt_fetch(file_key: str, now=None) -> None:
+    """Increment bounded Redis counters when /llms.txt or /llms-full.txt is requested."""
+    if file_key not in LLMS_FILES:
+        return
+    now = now or datetime.datetime.utcnow()
+    day_key = now.strftime("%Y-%m-%d")
+    file_day_key = f"{REDIS_LLMS_TXT_DAY_PREFIX}{day_key}"
+    try:
+        r = _analytics_redis()
+        pipe = r.pipeline(transaction=False)
+        pipe.hincrby(REDIS_LLMS_TXT_TOTAL, file_key, 1)
+        pipe.hincrby(file_day_key, file_key, 1)
+        pipe.expire(file_day_key, REDIS_DAILY_TTL_SECONDS)
+        pipe.execute()
+    except redis.RedisError:
+        pass
+
+
 def clear_acquisition_cookie(response) -> None:
     response.delete_cookie(
         ACQ_COOKIE_NAME,
@@ -374,22 +602,46 @@ def clear_acquisition_cookie(response) -> None:
 
 
 class AcquisitionMiddleware(MiddlewareMixin):
-    """Capture first-touch landing attribution (`nb_acq`) and count anonymous human visits on public pages."""
+    """Capture first-touch landing attribution (`nb_acq`), enforce noindex on staging/utility routes,
+    track AI crawler and /llms.txt fetches, and count anonymous human visits on public pages."""
 
     def process_response(self, request, response):
+        subdomain = _extract_subdomain(request)
+        match = getattr(request, "resolver_match", None)
+        url_name = getattr(match, "url_name", None) if match else None
+
+        # Never let staging/dev hosts or account utility routes enter search indexes.
+        if subdomain in NON_INDEXABLE_SUBDOMAINS or url_name in NOINDEX_URL_NAMES:
+            response["X-Robots-Tag"] = "noindex, nofollow"
+
         if request.method != "GET" or response.status_code != 200:
             return response
+        if subdomain not in PUBLIC_SITE_SUBDOMAINS:
+            return response
+
+        ua = request.META.get("HTTP_USER_AGENT", "")
+        llms_file = URL_NAME_TO_LLMS_FILE.get(url_name or "")
+        if llms_file:
+            record_llms_txt_fetch(llms_file)
+            ai_bot = classify_ai_crawler(ua)
+            if ai_bot:
+                record_ai_crawler_hit(bot=ai_bot, page=llms_file)
+            return response
+
         user = getattr(request, "user", None)
         if user is not None and user.is_authenticated:
             return response
 
-        match = getattr(request, "resolver_match", None)
-        url_name = getattr(match, "url_name", None) if match else None
         page = canonical_page_for_url_name(url_name)
         if not page:
             return response
 
-        if is_bot_user_agent(request.META.get("HTTP_USER_AGENT", "")):
+        ai_bot = classify_ai_crawler(ua)
+        if ai_bot:
+            record_ai_crawler_hit(bot=ai_bot, page=page)
+            return response
+
+        if is_bot_user_agent(ua):
             return response
 
         existing = decode_acquisition_cookie(request.COOKIES.get(ACQ_COOKIE_NAME))
@@ -398,31 +650,32 @@ class AcquisitionMiddleware(MiddlewareMixin):
         utm_campaign = _clean_utm(request.GET.get("utm_campaign", ""))
         ref_host = extract_referrer_host(request.META.get("HTTP_REFERER", ""))
 
+        # acquisition.py: a manual page's sign-up button sends ?intent=<what the page is about>.
+        intent = clean_intent(request.GET.get("intent"))
+
         if existing is not None:
             # First-touch attribution stays intact while still counting the page visit under the visitor's channel.
             record_public_visit(page=page, channel=existing["channel"])
+            if intent and intent != existing["intent"]:
+                # The latest button pressed says what they want now. Where they first came from is unchanged.
+                set_acquisition_cookie(response, {**existing, "intent": intent})
             return response
 
         channel = classify_referrer(ref_host, utm_medium=utm_medium, utm_source=utm_source)
         record_public_visit(page=page, channel=channel)
 
-        cookie_payload = {
-            "lp": page,
-            "rh": ref_host,
-            "ch": channel,
-            "us": utm_source,
-            "um": utm_medium,
-            "uc": utm_campaign,
-            "ts": int(time.time()),
-        }
-        response.set_cookie(
-            ACQ_COOKIE_NAME,
-            encode_acquisition_cookie(cookie_payload),
-            max_age=ACQ_COOKIE_MAX_AGE,
-            domain=settings.SESSION_COOKIE_DOMAIN,
-            secure=settings.SESSION_COOKIE_SECURE,
-            httponly=True,
-            samesite="Lax",
+        set_acquisition_cookie(
+            response,
+            {
+                "landing_page": page,
+                "referrer_host": ref_host,
+                "channel": channel,
+                "utm_source": utm_source,
+                "utm_medium": utm_medium,
+                "utm_campaign": utm_campaign,
+                "intent": intent,
+                "timestamp": int(time.time()),
+            },
         )
         return response
 
@@ -440,6 +693,7 @@ class MUserAcquisition(mongo.Document):
     utm_campaign = mongo.StringField(default="")
     signup_method = mongo.StringField(default="web_form")
     signup_path = mongo.StringField(default="")
+    intent = mongo.StringField(default="")
     activated_date = mongo.DateTimeField()
     activation_method = mongo.StringField(default="")
     paid_date = mongo.DateTimeField()
@@ -482,6 +736,7 @@ class MUserAcquisition(mongo.Document):
             if not signup_method:
                 signup_method = "api_form" if is_api else "web_form"
 
+            intent = None
             if decoded is not None:
                 landing_page = decoded["landing_page"]
                 referrer_host = decoded["referrer_host"]
@@ -489,6 +744,7 @@ class MUserAcquisition(mongo.Document):
                 utm_source = decoded["utm_source"]
                 utm_medium = decoded["utm_medium"]
                 utm_campaign = decoded["utm_campaign"]
+                intent = intent_from_cookie(decoded)
             else:
                 utm_source = _clean_utm(request.GET.get("utm_source", "")) if request is not None else ""
                 utm_medium = _clean_utm(request.GET.get("utm_medium", "")) if request is not None else ""
@@ -497,7 +753,7 @@ class MUserAcquisition(mongo.Document):
                     extract_referrer_host(request.META.get("HTTP_REFERER", "")) if request is not None else ""
                 )
                 if is_api:
-                    landing_page = "other"
+                    landing_page = "app"
                     channel = "app"
                 else:
                     landing_page = canonical_page_for_path(path) if path else "home"
@@ -522,9 +778,25 @@ class MUserAcquisition(mongo.Document):
                 f"{attr_prefix}__utm_campaign": utm_campaign,
             }
 
+            if intent:
+                update_fields[f"{attr_prefix}__intent"] = intent
+
             cls.objects(user_id=user_id).update_one(upsert=True, **update_fields)
+            if intent:
+                cls.remember_signup_intent(user_id, intent)
         except Exception as exc:
             logging.debug(f" ***> [acquisition] Failed to record signup for user {user_id}: {exc}")
+
+    @staticmethod
+    def remember_signup_intent(user_id: int, intent: str):
+        """Hand the intent to the reader as an account preference, which it clears once it has acted on it."""
+        from apps.profile.models import Profile
+
+        profile = Profile.objects.get(user_id=user_id)
+        preferences = json_functions.decode(profile.preferences) or {}
+        preferences[SIGNUP_INTENT_PREFERENCE] = intent
+        profile.preferences = json_functions.encode(preferences)
+        profile.save(update_fields=["preferences"])
 
     @classmethod
     def record_activation(cls, user_id: int, method: str = "add_feed"):
@@ -563,6 +835,7 @@ class MGscSnapshot(mongo.Document):
     totals = mongo.DictField(default=dict)
     by_host = mongo.DictField(default=dict)
     by_page = mongo.DictField(default=dict)
+    by_brand = mongo.DictField(default=dict)
     questions = mongo.DictField(default=dict)
     newsletters_indexed = mongo.DictField(default=dict)
     daily_rows = mongo.ListField(default=list)
@@ -693,7 +966,33 @@ def collect_gsc_snapshot(window_days: int = 28, site_url: str = None, today=None
         "split_pages": sum(1 for item in aggregated_questions if "split_pages" in item["flags"]),
     }
 
-    # 3. Daily totals for the last 7 settled days in GSC.
+    # 3. Branded vs. non-branded search performance (excluding consent-banner noise).
+    query_page_rows = search_console.fetch_analytics_rows(
+        service=service,
+        credentials_info=credentials_info,
+        site_url=resolved_site,
+        start_date=start_date,
+        end_date=end_date,
+        dimensions=["query", "page"],
+    )
+    brand_buckets = {"branded": [], "non_branded": [], "www_non_branded": []}
+    for row in query_page_rows:
+        keys = row.get("keys") or []
+        if not keys:
+            continue
+        query_text = keys[0]
+        page_url = keys[1] if len(keys) > 1 else ""
+        if not _is_valid_question_query(query_text):
+            continue
+        if BRANDED_QUERY_RE.search(query_text):
+            brand_buckets["branded"].append(row)
+        else:
+            brand_buckets["non_branded"].append(row)
+            if _classify_gsc_host(page_url) == "www":
+                brand_buckets["www_non_branded"].append(row)
+    by_brand = {segment: _rollup_metrics(rows) for segment, rows in brand_buckets.items()}
+
+    # 4. Daily totals for the last 7 settled days in GSC.
     week_start, week_end = search_console.resolve_date_range(days=7, today=today)
     date_rows = search_console.fetch_analytics_rows(
         service=service,
@@ -730,6 +1029,7 @@ def collect_gsc_snapshot(window_days: int = 28, site_url: str = None, today=None
         set__totals=totals,
         set__by_host=by_host,
         set__by_page=by_page,
+        set__by_brand=by_brand,
         set__questions=questions,
         set__newsletters_indexed=newsletters_indexed,
         set__daily_rows=daily_rows,

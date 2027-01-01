@@ -822,6 +822,26 @@
 			<string>%@ совпадения</string>
 		</dict>
 	</dict>
+	<key>%@ min read</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@reading_minutes@</string>
+		<key>reading_minutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>few</key>
+			<string>Чтение — %@ мин</string>
+			<key>many</key>
+			<string>Чтение — %@ мин</string>
+			<key>one</key>
+			<string>Чтение — %@ мин</string>
+			<key>other</key>
+			<string>%@ мин чтения</string>
+		</dict>
+	</dict>
 	<key>%@ minutes left this month</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -960,6 +980,26 @@
 			<string>%@ публичный комментарий</string>
 			<key>other</key>
 			<string>%@ публичных комментариев</string>
+		</dict>
+	</dict>
+	<key>%@ saves</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@timeless_saves_count@</string>
+		<key>timeless_saves_count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>few</key>
+			<string>%@ сохранений</string>
+			<key>many</key>
+			<string>%@ сохранений</string>
+			<key>one</key>
+			<string>%@ сохранение</string>
+			<key>other</key>
+			<string>%@ сохранений</string>
 		</dict>
 	</dict>
 	<key>%@ searches</key>

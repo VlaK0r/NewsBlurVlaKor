@@ -5,15 +5,12 @@ import json
 import os
 import re
 
-import redis
 import yaml
 from django.conf import settings
 from django.http import HttpResponse, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils.html import strip_tags
 
-from apps.rss_feeds.models import Feed, MStory
-from apps.search.models import SearchFeed
 from utils import log as logging
 
 
@@ -34,11 +31,13 @@ def features(request):
 
 
 def compare_feedly(request):
-    return render(request, "static/compare_feedly.xhtml")
+    # views.py: /compare/feedly was folded into /alternative/feedly, which carries the side-by-side table.
+    return redirect("alt-feedly", permanent=True)
 
 
 def compare_inoreader(request):
-    return render(request, "static/compare_inoreader.xhtml")
+    # views.py: /compare/inoreader was folded into /alternative/inoreader in the same way.
+    return redirect("alt-inoreader", permanent=True)
 
 
 def compare_readwise(request):
@@ -118,8 +117,6 @@ def feature_cli(request):
 
 
 def feature_mcp_cli_redirect(request):
-    from django.shortcuts import redirect
-
     return redirect("feature-mcp", permanent=True)
 
 
@@ -135,6 +132,14 @@ def feature_discover(request):
     return render(request, "static/feature_discover.xhtml")
 
 
+def feature_youtube(request):
+    return render(request, "static/feature_youtube.xhtml")
+
+
+def feature_import(request):
+    return render(request, "static/feature_import.xhtml")
+
+
 def feature_reorganize(request):
     return render(request, "static/feature_reorganize.xhtml")
 
@@ -145,6 +150,38 @@ def feature_reddit_and_x(request):
 
 def what_is_rss(request):
     return render(request, "static/what_is_rss.xhtml")
+
+
+def best_rss_reader(request):
+    return render(request, "static/best_rss_reader.xhtml")
+
+
+def alt_flipboard_google_news(request):
+    return render(request, "static/alt_flipboard_google_news.xhtml")
+
+
+def compare_rss_readers(request):
+    return render(request, "static/compare_rss_readers.xhtml")
+
+
+def web_windows_linux(request):
+    return render(request, "static/web_windows_linux.xhtml")
+
+
+def llms_txt(request):
+    from apps.static.llms import render_llms_txt
+
+    response = HttpResponse(render_llms_txt(), content_type="text/plain; charset=utf-8")
+    response["Cache-Control"] = "public, max-age=3600"
+    return response
+
+
+def llms_full_txt(request):
+    from apps.static.llms import render_llms_full_txt
+
+    response = HttpResponse(render_llms_full_txt(), content_type="text/plain; charset=utf-8")
+    response["Cache-Control"] = "public, max-age=3600"
+    return response
 
 
 def integrations(request):
@@ -310,42 +347,6 @@ def ios_ipa(request):
 
 def haproxy_check(request):
     return HttpResponse("OK")
-
-
-def postgres_check(request):
-    feed = Feed.objects.latest("pk").pk
-    if feed:
-        return HttpResponse(str(feed))
-    assert False, "Cannot read from postgres database"
-
-
-def mongo_check(request):
-    stories = MStory.objects.count()
-    if stories:
-        return HttpResponse(str(stories))
-    assert False, "Cannot read from mongo database"
-
-
-def elasticsearch_check(request):
-    client = SearchFeed.ES()
-    if client.indices.exists_index(SearchFeed.index_name()):
-        return HttpResponse(SearchFeed.index_name())
-    assert False, "Cannot read from elasticsearch database"
-
-
-def redis_check(request):
-    pool = request.GET["pool"]
-    if pool == "main":
-        r = redis.Redis(connection_pool=settings.REDIS_POOL)
-    elif pool == "story":
-        r = redis.Redis(connection_pool=settings.REDIS_STORY_HASH_POOL)
-    elif pool == "sessions":
-        r = redis.Redis(connection_pool=settings.REDIS_SESSION_POOL)
-
-    key = r.randomkey()
-    if key:
-        return HttpResponse(str(key))
-    assert False, "Cannot read from redis-%s database" % pool
 
 
 def health_check(request):

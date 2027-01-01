@@ -24,7 +24,9 @@ import android.os.Build;
 import android.util.Log;
 import android.util.TypedValue;
 import android.text.Html;
+import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.text.TextUtils;
 import android.view.ContextMenu;
 import android.view.MenuInflater;
@@ -48,6 +50,7 @@ import com.google.android.material.color.MaterialColors;
 import com.google.android.material.snackbar.Snackbar;
 import com.newsblur.R;
 import com.newsblur.activity.*;
+import com.newsblur.design.StoryHeaderPalette;
 import com.newsblur.domain.Classifier;
 import com.newsblur.domain.Story;
 import com.newsblur.preference.PrefsRepo;
@@ -99,6 +102,21 @@ public class UIUtils {
             result = canvasMap;
         }
         return result;
+    }
+
+    @Nullable
+    public static int[] decodeImageBounds(@Nullable File f) {
+        try {
+            if (f == null || !f.exists()) return null;
+            BitmapFactory.Options opts = new BitmapFactory.Options();
+            opts.inJustDecodeBounds = true;
+            BitmapFactory.decodeFile(f.getAbsolutePath(), opts);
+            if (opts.outWidth <= 0 || opts.outHeight <= 0) return null;
+            return new int[]{opts.outWidth, opts.outHeight};
+        } catch (Throwable t) {
+            android.util.Log.e(UIUtils.class.getName(), "couldn't sniff image bounds", t);
+            return null;
+        }
     }
 
     @Nullable
@@ -203,6 +221,11 @@ public class UIUtils {
         iconView.setImageResource(imageId);
     }
 
+    public static void setupToolbar(AppCompatActivity activity, Drawable iconDrawable, String title, boolean showHomeEnabled) {
+        ImageView iconView = setupCustomToolbar(activity, title, showHomeEnabled);
+        iconView.setImageDrawable(iconDrawable);
+    }
+
     public static void setupToolbar(AppCompatActivity activity, Bitmap iconBitmap, String title, boolean showHomeEnabled) {
         ImageView iconView = setupCustomToolbar(activity, title, showHomeEnabled);
         iconView.setImageBitmap(iconBitmap);
@@ -297,6 +320,8 @@ public class UIUtils {
             activityClass = LongReadsReading.class;
         } else if (fs.isGoodReads()) {
             activityClass = GoodReadsReading.class;
+        } else if (fs.isTimelessReads()) {
+            activityClass = TimelessReadsReading.class;
         } else if (fs.isDailyBriefing()) {
             activityClass = DailyBriefingReading.class;
         } else {
@@ -413,23 +438,21 @@ public class UIUtils {
         return Html.fromHtml(html, Html.FROM_HTML_MODE_LEGACY);
     }
 
-    private static final String POSIT_HILITE_FORMAT = "<span style=\"color: #33AA33\">%s</span>";
-    private static final String NEGAT_HILITE_FORMAT = "<span style=\"color: #AA3333\">%s</span>";
-    private static final String SUPER_NEGAT_HILITE_FORMAT = "<span style=\"color: #6B0001\">%s</span>";
-
-    /**
-     * Alter a story title string to highlight intel training hits as positive or negative based
-     * upon the associated classifier, using markup that can quickly be parsed by fromHtml.
-     */
-    public static String colourTitleFromClassifier(String title, Classifier c) {
-        String result = title;
-        for (Map.Entry<String, Integer> rule : c.title.entrySet()) {
-            if (rule.getValue() == Classifier.LIKE) {
-                result = result.replace(rule.getKey(), String.format(POSIT_HILITE_FORMAT, rule.getKey()));
-            } else if (rule.getValue() == Classifier.SUPER_DISLIKE) {
-                result = result.replace(rule.getKey(), String.format(SUPER_NEGAT_HILITE_FORMAT, rule.getKey()));
-            } else if (rule.getValue() == Classifier.DISLIKE) {
-                result = result.replace(rule.getKey(), String.format(NEGAT_HILITE_FORMAT, rule.getKey()));
+    /** ReadingItemFragment.kt supplies the background of the current header, including tinted layouts. */
+    public static Spanned colourTitleFromClassifier(Spanned title, @Nullable Classifier classifier, int ground) {
+        if (classifier == null || classifier.title.isEmpty()) return title;
+        String text = title.toString();
+        SpannableString result = new SpannableString(title);
+        for (Map.Entry<String, Integer> rule : classifier.title.entrySet()) {
+            String word = rule.getKey();
+            int start = text.indexOf(word);
+            if (word.isEmpty() || start < 0) continue;
+            Integer ink = StoryHeaderPalette.trainedTitleInk(rule.getValue(), ground);
+            if (ink == null) continue;
+            while (start >= 0) {
+                int end = start + word.length();
+                result.setSpan(new ForegroundColorSpan(ink), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                start = text.indexOf(word, end);
             }
         }
         return result;
@@ -722,6 +745,19 @@ public class UIUtils {
     }
 
     public static void showSnackBar(View view, String message) {
+        // UIUtils.java routes snackbar feedback into the unified 6F Top Band-Strip card when hosted in an NbActivity.
+        Context ctx = view != null ? view.getContext() : null;
+        while (ctx instanceof android.content.ContextWrapper && !(ctx instanceof com.newsblur.activity.NbActivity)) {
+            ctx = ((android.content.ContextWrapper) ctx).getBaseContext();
+        }
+        if (ctx instanceof com.newsblur.activity.NbActivity) {
+            ((com.newsblur.activity.NbActivity) ctx).showActivityToast(
+                    message,
+                    com.newsblur.view.ReaderToastCardView.Style.INFO,
+                    1600L
+            );
+            return;
+        }
         Snackbar.make(view, message, 600).show();
     }
 }

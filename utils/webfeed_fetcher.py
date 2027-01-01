@@ -4,13 +4,17 @@ import time
 from urllib.parse import urljoin
 
 import requests
-from django.conf import settings
 from lxml import html as lxml_html
 
 from apps.rss_feeds.models import Feed
+from apps.rss_feeds.text_importer import is_blocked_response
 from apps.statistics.rscrapingbee import RScrapingBee
 from apps.webfeed.models import MWebFeedConfig
-from apps.webfeed.tasks import decode_response_text, extract_image_url
+from apps.webfeed.tasks import (
+    decode_response_text,
+    extract_image_url,
+    fetch_proxied_html,
+)
 from utils import log as logging
 from utils.url_safety import UnsafeUrlError, safe_requests_get, validate_public_url
 
@@ -50,8 +54,8 @@ class WebFeedFetcher:
         self.feed = feed
         self.url = feed.feed_address[len("webfeed:") :]
         self.config = MWebFeedConfig.get_config(feed.pk)
-        # Set by _fetch_html when a fetch is skipped without failing: a bot challenge on a
-        # site other servers still reach, or a host over its daily proxy credit cap.
+        # utils/webfeed_fetcher.py treats transient challenges and exhausted proxy budgets
+        # as skipped fetches so they cannot trigger XPath reanalysis.
         self.skip_reason = None
 
     def fetch(self):
@@ -138,11 +142,12 @@ class WebFeedFetcher:
         except UnsafeUrlError:
             return None
 
-        # Try direct fetch first
+        direct_status = None
         try:
             response = safe_requests_get(self.url, headers=headers, timeout=15, allow_redirects=True)
+            direct_status = response.status_code
             text = decode_response_text(response)
-            if response.status_code == 200 and text:
+            if direct_status == 200 and text and not is_blocked_response(response):
                 # Persisted by record_success / record_failure in fetch()
                 self.config.last_direct_fetch = datetime.datetime.utcnow()
                 return text
@@ -160,51 +165,16 @@ class WebFeedFetcher:
             self.skip_reason = "host is over its daily proxy credit cap"
             return None
 
-        # Fallback to ScrapingBee
-        if getattr(settings, "SCRAPINGBEE_API_KEY", None):
-            try:
-                response = requests.get(
-                    "https://app.scrapingbee.com/api/v1",
-                    params={
-                        "api_key": settings.SCRAPINGBEE_API_KEY,
-                        "url": self.url,
-                        "render_js": "false",
-                        "return_page_source": "true",
-                    },
-                    timeout=15,
-                )
-                RScrapingBee.record_response("webfeed", response, url=self.url)
-                text = decode_response_text(response)
-                if response.status_code == 200 and text:
-                    return text
-            except requests.RequestException:
-                RScrapingBee.record("webfeed", None, url=self.url)
+        # As in utils/feed_fetcher.py, shared feeds still count toward each reader's usage.
+        user_ids = self.feed.proxy_budget_subscriber_ids()
+        if not self.feed.has_multiple_active_subscribers() and RScrapingBee.users_over_budget(user_ids):
+            RScrapingBee.record_skip("webfeed", "user_budget", url=self.url)
+            self.skip_reason = "subscribers have spent their proxy credits for this period"
+            return None
 
-        # Fallback to ScrapeNinja
-        if getattr(settings, "SCRAPENINJA_API_KEY", None):
-            try:
-                response = requests.post(
-                    "https://scrapeninja.p.rapidapi.com/scrape",
-                    headers={
-                        "X-RapidAPI-Key": settings.SCRAPENINJA_API_KEY,
-                        "X-RapidAPI-Host": "scrapeninja.p.rapidapi.com",
-                        "Content-Type": "application/json",
-                    },
-                    json={"url": self.url},
-                    timeout=15,
-                )
-                if response.status_code == 200:
-                    data = response.json()
-                    if data.get("body"):
-                        return data["body"]
-            except requests.RequestException:
-                pass
-
-        logging.debug(
-            "   ***> [%-30s] ~FRWeb Feed: All fetch methods failed for ~SB%s~SN"
-            % (self.feed.log_title[:30], self.url)
+        return fetch_proxied_html(
+            self.url, headers, "webfeed", direct_status, feed=self.feed, user_ids=user_ids
         )
-        return None
 
     def _recently_fetched_directly(self):
         """True when the site served this feed to a task server without a proxy recently."""

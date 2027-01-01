@@ -1,18 +1,24 @@
 import datetime
 import hashlib
+import ipaddress
+import uuid
 from unittest.mock import MagicMock, patch
 
+import httpx
+from billiard.exceptions import SoftTimeLimitExceeded
 from django.contrib.auth.models import User
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.test.client import Client, RequestFactory
 from django.urls import reverse
 
+from apps.statistics.rscrapingbee import RScrapingBee
 from apps.webfeed.models import MWebFeedConfig, is_degenerate_container_xpath
 from apps.webfeed.prompts import get_analysis_messages
 from apps.webfeed.tasks import (
     choose_better_attempt,
     extract_image_url,
     extract_preview_stories,
+    fetch_page_html,
     filter_degenerate_variants,
     parse_variants_json,
     rank_variants_by_previews,
@@ -496,6 +502,26 @@ class Test_AnalyzeWebFeedPageModel(TestCase):
         self.user = User.objects.create_user("webfeed_model_tester", "wf-model@example.com", "test")
 
     @patch("apps.statistics.rtrending_webfeeds.RTrendingWebFeed.record_analysis_result")
+    @patch("apps.webfeed.tasks.fetch_page_html", side_effect=SoftTimeLimitExceeded())
+    @patch("apps.webfeed.tasks.redis.Redis")
+    def test_a_page_too_slow_to_fetch_tells_the_reader_it_timed_out(
+        self, mock_redis, mock_fetch, mock_record_result
+    ):
+        """The task's time limit can run out while the page is still being fetched, before the
+        model is involved. The error handler crashed there, so the reader waited on a page that
+        never answered."""
+        from apps.webfeed.tasks import AnalyzeWebFeedPage
+
+        result = AnalyzeWebFeedPage(self.user.pk, "https://example.com/slow", request_id="slow")
+
+        self.assertEqual(result["code"], -1)
+        channel, message = mock_redis.return_value.publish.call_args.args
+        event = json.decode(message.split(":", 1)[1])
+        self.assertEqual((channel, event["type"], event["request_id"]), (self.user.username, "error", "slow"))
+        self.assertEqual(event["error"], "Analysis timed out. Please try again.")
+        mock_record_result.assert_called_once_with(success=False)
+
+    @patch("apps.statistics.rtrending_webfeeds.RTrendingWebFeed.record_analysis_result")
     @patch("apps.webfeed.tasks.LLMCostTracker")
     @patch("apps.ask_ai.providers.get_briefing_provider")
     @patch("apps.webfeed.tasks.fetch_page_html")
@@ -771,6 +797,78 @@ class Test_WebFeedProxySkips(TestCase):
         response.headers = {"Content-Type": "text/html; charset=utf-8"}
         response.text = body.decode("utf-8")
         return response
+
+    def _isolate_proxy_usage(self):
+        # apps/statistics/rscrapingbee.py uses daily and billing-period keys in a shared Redis.
+        period = "webfeed-test-" + uuid.uuid4().hex
+        for method in ("_date", "period_key"):
+            clock = patch.object(RScrapingBee, method, return_value=period)
+            clock.start()
+            self.addCleanup(clock.stop)
+        keys = ("sbCalls", "sbDomains", "sbCredits", "sbDomainCredits", "sbUserCredits", "sbUsersCharged")
+        self.addCleanup(RScrapingBee._redis().delete, *[f"{key}:{period}" for key in keys])
+        return period
+
+    @override_settings(SCRAPINGBEE_API_KEY="test-key", SCRAPINGBEE_USER_PERIOD_CREDIT_BUDGET=2)
+    @patch("utils.webfeed_fetcher.validate_public_url")
+    @patch("utils.webfeed_fetcher.safe_requests_get")
+    @patch("apps.webfeed.tasks.requests.get")
+    @patch("apps.webfeed.tasks.fetch_kasaro")
+    def test_reader_proxy_spend_follows_web_feeds_across_hosts(self, backup, proxy, direct, validate):
+        period = self._isolate_proxy_usage()
+        direct.return_value = self._response(403)
+        proxy.return_value = self._response(200, b"<html><div><h2>Title</h2></div></html>")
+        proxy.return_value.headers["Spb-cost"] = "2"
+        first = self._fetcher()
+        second = self._fetcher()
+        second.url = "https://second.example.org/stories"
+        for fetcher in (first, second):
+            fetcher.feed.has_multiple_active_subscribers.return_value = False
+            fetcher.feed.proxy_budget_subscriber_ids.return_value = [42]
+
+        self.assertIn("Title", first._fetch_html())
+        self.assertIsNone(second.fetch())
+        self.assertEqual(proxy.call_count, 1)
+        backup.assert_not_called()
+        second.config.record_failure.assert_not_called()
+        self.assertEqual(RScrapingBee.user_credits_this_period([42]), {42: 2})
+        self.assertEqual(int(RScrapingBee._redis().hget(f"sbCalls:{period}", "webfeed:user_budget")), 1)
+        direct.return_value = self._response(200, b"<html><h2>Available directly</h2></html>")
+        self.assertIn("Available directly", first._fetch_html())
+        self.assertEqual(proxy.call_count, 1)
+
+    @override_settings(SCRAPINGBEE_API_KEY="test-key", SCRAPINGBEE_USER_PERIOD_CREDIT_BUDGET=1)
+    @patch("utils.webfeed_fetcher.validate_public_url")
+    @patch("utils.webfeed_fetcher.safe_requests_get")
+    @patch("apps.webfeed.tasks.requests.get")
+    def test_shared_web_feed_still_fetches_and_accounts_for_subscribers(self, proxy, direct, validate):
+        self._isolate_proxy_usage()
+        RScrapingBee.record("feed", 200, credits=1, user_ids=[42, 73])
+        fetcher = self._fetcher()
+        fetcher.feed.has_multiple_active_subscribers.return_value = True
+        fetcher.feed.proxy_budget_subscriber_ids.return_value = [42, 73]
+        direct.return_value = self._response(403)
+        proxy.return_value = self._response(200, b"<html><h2>Shared article</h2></html>")
+        self.assertIn("Shared article", fetcher._fetch_html())
+        self.assertEqual(RScrapingBee.user_credits_this_period([42, 73]), {42: 2, 73: 2})
+
+    @override_settings(SCRAPINGBEE_API_KEY="primary", KASARO_API_KEY="backup")
+    @patch("utils.url_safety._resolve_hostname", return_value={ipaddress.ip_address("93.184.216.34")})
+    @patch("apps.statistics.rscrapingbee.RScrapingBee.host_over_budget", return_value=False)
+    @patch("apps.statistics.rscrapingbee.RScrapingBee.record_response")
+    @patch("httpx.HTTPTransport.handle_request")
+    def test_preview_and_scheduled_fetch_recover_the_same_html(self, transport, record, budget, dns):
+        html = "<html><div><h2>Éditions</h2></div></html>"
+        transport.side_effect = lambda request: httpx.Response(200, content=html.encode())
+        fetcher = self._fetcher()
+        fetcher.feed.is_private_branch = False
+        with patch("requests.request", return_value=self._response(403)), patch("requests.get") as primary:
+            for status in (500, 429):
+                with self.subTest(status=status):
+                    primary.return_value = self._response(status)
+                    self.assertEqual(fetch_page_html(self.URL), html)
+                    self.assertEqual(fetcher._fetch_html(), html)
+        self.assertIsNone(fetcher.config.last_direct_fetch)
 
     @override_settings(SCRAPINGBEE_API_KEY="test-key")
     @patch("utils.webfeed_fetcher.RScrapingBee.host_over_budget", return_value=False)

@@ -45,6 +45,7 @@ from sentry_sdk.integrations.logging import ignore_logger
 from sentry_sdk.integrations.redis import RedisIntegration
 
 from utils.mongo_command_monitor import MongoCommandLogger
+from utils.sentry_filters import scrub_feed_credentials
 
 # ===================
 # = Server Settings =
@@ -160,6 +161,7 @@ SHELL_PLUS_IMPORTS = [
 
 MIDDLEWARE = (
     "apps.profile.middleware.ServerTimingMiddleware",
+    "apps.discover.feed_directory.protect_directory_link",
     "utils.prometheus_middleware.PrometheusBeforeMiddlewareWrapper",
     "apps.profile.middleware.UserAgentBanMiddleware",
     "django.middleware.gzip.GZipMiddleware",
@@ -496,6 +498,7 @@ INSTALLED_APPS = (
     "apps.categories",
     "apps.discover",
     "apps.describe",
+    "apps.timeless",
     "apps.ask_ai",
     "apps.listen",
     "apps.webfeed",
@@ -655,6 +658,7 @@ CELERY_IMPORTS = (
     "apps.ask_ai.tasks",
     "apps.reorganize.tasks",
     "apps.describe.tasks",
+    "apps.timeless.tasks",
     "apps.archive_extension.tasks",
     "apps.archive_assistant.tasks",
     "apps.briefing.tasks",
@@ -800,9 +804,29 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": datetime.timedelta(minutes=1),
         "options": {"queue": "cron_queue"},
     },
+    "sync-timeless-corpus": {
+        "task": "sync-timeless-corpus",
+        "schedule": datetime.timedelta(hours=24),
+        "options": {"queue": "cron_queue"},
+    },
+    "poll-timeless-batches": {
+        "task": "poll-timeless-batches",
+        "schedule": datetime.timedelta(hours=2),
+        "options": {"queue": "cron_queue"},
+    },
+    "fit-timeless-value-model": {
+        "task": "fit-timeless-value-model",
+        "schedule": datetime.timedelta(hours=6),
+        "options": {"queue": "cron_queue"},
+    },
     "refund-unredeemed-gifts": {
         "task": "refund-unredeemed-gifts",
         "schedule": datetime.timedelta(hours=24),
+        "options": {"queue": "cron_queue"},
+    },
+    "recheck-store-receipts": {
+        "task": "recheck-store-receipts",
+        "schedule": datetime.timedelta(hours=1),
         "options": {"queue": "cron_queue"},
     },
     "premium-pricing-migration": {
@@ -894,7 +918,7 @@ FACEBOOK_NAMESPACE = "newsblur"
 TWITTER_CONSUMER_KEY = "ooooooooooooooooooooo"
 TWITTER_CONSUMER_SECRET = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
 YOUTUBE_API_KEY = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
-SCRAPENINJA_API_KEY = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+KASARO_API_KEY = None
 SCRAPINGBEE_API_KEY = "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
 
 # Listen (apps/listen) reads stories aloud with ElevenLabs. Without a real key the feature reports itself
@@ -930,6 +954,9 @@ try:
     from newsblur_web.local_settings import *
 except ModuleNotFoundError:
     pass
+
+if os.environ.get("MERCURY_PARSER_API_KEY"):
+    MERCURY_PARSER_API_KEY = os.environ["MERCURY_PARSER_API_KEY"]
 
 started_task_or_app = False
 try:
@@ -980,6 +1007,8 @@ if not DEBUG:
         # If you wish to associate users to errors (assuming you are using
         # django.contrib.auth) you may enable sending PII data.
         send_default_pii=True,
+        before_send=scrub_feed_credentials,
+        before_send_transaction=scrub_feed_credentials,
         # UnreadablePostError is a client hanging up in the middle of a POST and
         # RequestDataTooBig is a bot posting an oversized body, mostly at the /push/
         # callbacks. Both come from the outside world, so there is nothing to fix.

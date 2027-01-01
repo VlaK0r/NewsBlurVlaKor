@@ -27,8 +27,9 @@ from apps.analyzer.hidden_text import HiddenTextFilters
 from apps.analyzer.models import get_classifiers_for_user
 from apps.discover.views import IGNORE_AUTOCOMPLETE, TRENDING_CATEGORIES
 from apps.push.models import PushSubscription
-from apps.reader.models import UserSubscription
-from apps.rss_feeds.models import Feed, MFeedIcon, MFetchHistory, MStory, merge_feeds
+from apps.reader import feed_auth
+from apps.reader.models import FeedCredential, UserSubscription
+from apps.rss_feeds.models import Feed, MFeedIcon, MFetchHistory, MStory, empty_fetch_history, merge_feeds
 from apps.search.models import MUserSearch
 from apps.statistics.rdiscover_usage import RDiscoverUsage
 from apps.statistics.rtrending_subscriptions import RTrendingSubscription
@@ -36,6 +37,7 @@ from utils import feedfinder_forman as feedfinder
 from utils import json_functions as json
 from utils import log as logging
 from utils.feed_functions import relative_timesince, relative_timeuntil
+from utils.insta_fetch import insta_fetch_denial
 from utils.ratelimit import ratelimit
 from utils.url_safety import BLOCKED_PRIVATE_URL_MESSAGE, UnsafeUrlError, validate_public_url
 from utils.user_functions import ajax_login_required, get_user
@@ -57,13 +59,49 @@ def normalize_feed_id(feed_id):
     return int(feed_id)
 
 
+def _reader_feed(request, feed_id):
+    feed = get_object_or_404(Feed, pk=feed_id)
+    if not FeedCredential.can_read(feed, request.user):
+        raise Http404
+    return feed
+
+
+def _subscribed(request, feed):
+    # utils/user_functions.py returns the homepage reader for guests. Only the actual reader counts.
+    return request.user.is_authenticated and request.user.subscriptions.filter(feed=feed).exists()
+
+
+def _published_recommendation(feed):
+    # Match apps/recommendations/views.py's publication date. The Add button in reader.js needs the URL.
+    return (
+        not feed.is_private_branch
+        and not feed.is_newsletter
+        and feed.feed_address.startswith(("http://", "https://"))
+        and feed.recommendations.filter(is_public=True, approved_date__lte=datetime.date.today()).exists()
+    )
+
+
+def _feed_details(feed, show_address, full=False):
+    details = feed.canonical(full=full)
+    if not show_address:
+        # apps/rss_feeds/models.py can also use the submitted URL as the site link.
+        details["feed_address"] = ""
+        if feed.is_private_branch:
+            details["feed_link"] = ""
+        for key in ("feed_link", "feed_title", "tagline", "favicon_url"):
+            if feed.feed_address and feed.feed_address in (details.get(key) or ""):
+                details[key] = ""
+    return details
+
+
 @json.json_view
 def load_single_feed(request, feed_id):
     user = get_user(request)
-    feed = get_object_or_404(Feed, pk=feed_id)
+    feed = _reader_feed(request, feed_id)
     classifiers = get_classifiers_for_user(user, feed_id=feed.pk)
 
-    payload = feed.canonical(full=True)
+    show_address = _subscribed(request, feed) or _published_recommendation(feed)
+    payload = _feed_details(feed, show_address, full=True)
     payload["classifiers"] = classifiers
 
     return payload
@@ -187,8 +225,8 @@ def feed_autocomplete(request):
 @json.json_view
 def load_feed_statistics(request, feed_id):
     user = get_user(request)
-    feed = get_object_or_404(Feed, pk=feed_id)
-    stats = assemble_statistics(user, feed_id)
+    feed = _reader_feed(request, feed_id)
+    stats = assemble_statistics(user, feed, _subscribed(request, feed))
 
     logging.user(request, "~FBStatistics: ~SB%s" % (feed))
 
@@ -197,8 +235,9 @@ def load_feed_statistics(request, feed_id):
 
 def load_feed_statistics_embedded(request, feed_id):
     user = get_user(request)
-    feed = get_object_or_404(Feed, pk=feed_id)
-    stats = assemble_statistics(user, feed_id)
+    feed = _reader_feed(request, feed_id)
+    subscribed = _subscribed(request, feed)
+    stats = assemble_statistics(user, feed, subscribed)
 
     logging.user(request, "~FBStatistics (~FCembedded~FB): ~SB%s" % (feed))
 
@@ -207,16 +246,15 @@ def load_feed_statistics_embedded(request, feed_id):
         "rss_feeds/statistics.xhtml",
         {
             "stats": json.json_encode(stats),
-            "feed_js": json.json_encode(feed.canonical()),
+            "feed_js": json.json_encode(_feed_details(feed, subscribed)),
             "feed": feed,
         },
     )
 
 
-def assemble_statistics(user, feed_id):
+def assemble_statistics(user, feed, subscribed):
     user_timezone = user.profile.timezone
     stats = dict()
-    feed = get_object_or_404(Feed, pk=feed_id)
     feed.update_all_statistics()
     feed.set_next_scheduled_update(verbose=True, skip_scheduling=True)
     feed.save_feed_story_history_statistics()
@@ -288,41 +326,53 @@ def assemble_statistics(user, feed_id):
     # Classifier counts
     stats["classifier_counts"] = json.decode(feed.data.feed_classifier_counts)
 
-    # Fetch histories
-    fetch_history = MFetchHistory.feed(feed_id, timezone=user_timezone)
-    stats["feed_fetch_history"] = fetch_history["feed_fetch_history"]
-    stats["page_fetch_history"] = fetch_history["page_fetch_history"]
-    stats["feed_push_history"] = fetch_history["push_history"]
+    stats.update(_fetch_history(feed, user_timezone, subscribed))
 
     return stats
+
+
+def _fetch_history(feed, timezone, subscribed):
+    # utils/feed_fetcher.py records error messages that can include the URL being fetched.
+    history = MFetchHistory.feed(feed.pk, timezone=timezone) if subscribed else empty_fetch_history()
+    return {
+        "feed_fetch_history": history["feed_fetch_history"],
+        "page_fetch_history": history["page_fetch_history"],
+        "feed_push_history": history["push_history"],
+    }
 
 
 @json.json_view
 def load_feed_settings(request, feed_id):
-    stats = dict()
-    feed = get_object_or_404(Feed, pk=feed_id)
     user = get_user(request)
-    timezone = user.profile.timezone
-
-    fetch_history = MFetchHistory.feed(feed_id, timezone=timezone)
-    stats["feed_fetch_history"] = fetch_history["feed_fetch_history"]
-    stats["page_fetch_history"] = fetch_history["page_fetch_history"]
-    stats["feed_push_history"] = fetch_history["push_history"]
-    stats["duplicate_addresses"] = feed.duplicate_addresses.all()
+    feed = _reader_feed(request, feed_id)
+    subscribed = _subscribed(request, feed)
+    stats = _fetch_history(feed, user.profile.timezone, subscribed)
+    stats["duplicate_addresses"] = feed.duplicate_addresses.all() if subscribed else []
+    if feed.is_authenticated_feed:
+        access = (
+            FeedCredential.objects.select_related("subscription")
+            .filter(subscription__feed=feed, subscription__user=request.user)
+            .first()
+        )
+        login = feed_auth.decrypt_credentials(access, feed)
+        if login:
+            stats["feed_auth_type"] = login["credentials"]["type"]
 
     return stats
 
 
-@ratelimit(minutes=1, requests=30)
+@ratelimit(minutes=1, requests=30, prefix="rl-insta-retry-")
 @json.json_view
 def exception_retry(request):
     user = get_user(request)
+    if not request.user.is_authenticated:
+        return HttpResponseForbidden()
     feed_id = get_argument_or_404(request, "feed_id")
     reset_fetch = json.decode(request.POST["reset_fetch"])
     feed = Feed.get_by_id(feed_id)
     original_feed = feed
 
-    if not feed:
+    if not feed or not FeedCredential.can_read(feed, request.user):
         raise Http404
 
     from utils.twitter_fetcher import is_x_host, x_refresh_caller_check
@@ -333,6 +383,10 @@ def exception_retry(request):
         x_error, x_caller_id = x_refresh_caller_check(request, feed)
         if x_error:
             return {"code": -1, "message": x_error}
+
+    denial = insta_fetch_denial(request)
+    if denial is not None:
+        return denial
 
     feed.schedule_feed_fetch_immediately()
     changed = False
@@ -373,7 +427,8 @@ def exception_retry(request):
             usersub = usersubs[0]
             usersub.switch_feed(feed, original_feed)
         else:
-            return {"code": -1}
+            # assetmodel.js reloads the preview even when there are no subscriptions to update.
+            return {"code": 1, "feeds": {}}
     usersub.calculate_feed_scores(silent=False)
 
     feeds = {feed.pk: usersub and usersub.canonical(full=True), feed_id: usersub.canonical(full=True)}
@@ -411,9 +466,11 @@ def exception_change_feed_address(request):
     if not feed_id:
         return {"code": -1, "message": gettext("Missing or invalid feed id.")}
 
-    feed = get_object_or_404(Feed, pk=feed_id)
+    feed = _reader_feed(request, feed_id)
     original_feed = feed
     feed_address = request.POST["feed_address"]
+    if feed.is_authenticated_feed:
+        return {"code": -1, "message": gettext("Add the new URL as a separate private feed.")}
     timezone = request.user.profile.timezone
     code = -1
 
@@ -530,9 +587,11 @@ def exception_change_feed_link(request):
     if not feed_id:
         return {"code": -1, "message": gettext("Missing or invalid feed id.")}
 
-    feed = get_object_or_404(Feed, pk=feed_id)
+    feed = _reader_feed(request, feed_id)
     original_feed = feed
     feed_link = request.POST["feed_link"]
+    if feed.is_authenticated_feed:
+        return {"code": -1, "message": gettext("Add the new URL as a separate private feed.")}
     timezone = request.user.profile.timezone
     code = -1
 
@@ -646,6 +705,7 @@ def status(request):
         else:
             feeds = Feed.objects.filter(pk__in=feed_ids, last_update__gte=hour_ago).order_by("-last_update")
 
+    feeds = feeds.exclude(feed_address__startswith=feed_auth.PREFIX)
     r = redis.Redis(connection_pool=settings.REDIS_FEED_UPDATE_POOL)
     queues = {
         "tasked_feeds": r.zcard("tasked_feeds"),
@@ -653,6 +713,12 @@ def status(request):
         "scheduled_updates": r.zcard("scheduled_updates"),
     }
     return render(request, "rss_feeds/status.xhtml", {"feeds": feeds, "queues": queues})
+
+
+def _check_story_access(request, story):
+    # apps/rss_feeds/views.py: use the resolved story, never an ID supplied alongside its hash.
+    if not FeedCredential.can_read_story(story, request.user):
+        raise Http404
 
 
 @ratelimit(minutes=1, requests=30)
@@ -678,6 +744,7 @@ def original_text(request):
         logging.user(request, "~FYFetching ~FGoriginal~FY story text: ~FRstory not found")
         return {"code": -1, "message": gettext("Story not found."), "original_text": None, "failed": True}
 
+    _check_story_access(request, story)
     original_text = story.fetch_original_text(force=force, request=request, debug=debug)
     # A cached copy comes back from zlib as bytes (MStory.fetch_original_text), and the
     # Hide Text patterns below match on str. Bytes that aren't UTF-8 are dropped, as the JSON
@@ -721,6 +788,7 @@ def original_story(request):
         # return {'code': -1, 'message': 'Story not found.', 'original_page': None, 'failed': True}
         raise Http404
 
+    _check_story_access(request, story)
     original_page = story.fetch_original_page(force=force, request=request, debug=debug)
 
     return HttpResponse(original_page or "")
@@ -736,6 +804,7 @@ def story_changes(request):
         logging.user(request, "~FYFetching ~FGoriginal~FY story page: ~FRstory not found")
         return {"code": -1, "message": gettext("Story not found."), "original_page": None, "failed": True}
 
+    _check_story_access(request, story)
     formatted_story = Feed.format_story(story, show_changes=show_changes)
     # Hide Text patterns (apps/analyzer/hidden_text.py) stay applied while story changes
     # are shown, unless the client asks to see the hidden text too.
@@ -765,7 +834,7 @@ def discover_feeds(request, feed_id=None):
     else:
         return {"code": -1, "message": gettext("Missing feed_ids."), "discover_feeds": None, "failed": True}
 
-    feeds = Feed.objects.filter(pk__in=similar_feed_ids)
+    feeds = Feed.objects.filter(pk__in=similar_feed_ids).exclude(feed_address__startswith=feed_auth.PREFIX)
     discover_feeds = defaultdict(dict)
     for feed in feeds:
         discover_feeds[feed.pk]["feed"] = feed.canonical(include_favicon=False)
@@ -784,7 +853,7 @@ def discover_stories(request, story_hash):
     limit = 5
     offset = (page - 1) * limit
     story, _ = MStory.find_story(story_hash=story_hash)
-    if not story:
+    if not FeedCredential.can_read_story(story, request.user):
         return {"code": -1, "message": gettext("Story not found."), "discover_stories": None, "failed": True}
 
     user_search = MUserSearch.get_user(request.user.pk)
@@ -793,7 +862,9 @@ def discover_stories(request, story_hash):
 
     similar_stories = story.fetch_similar_stories(feed_ids=feed_ids, offset=offset, limit=limit)
     similar_story_hashes = [result["_id"] for result in similar_stories]
-    stories = MStory.objects.filter(story_hash__in=similar_story_hashes)
+    stories = FeedCredential.visible_stories(
+        MStory.objects.filter(story_hash__in=similar_story_hashes), request.user
+    )
     stories = Feed.format_stories(stories)
 
     # Find unsubscribed feeds

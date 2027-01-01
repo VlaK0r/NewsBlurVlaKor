@@ -658,6 +658,22 @@
 			<string>%@ मेल</string>
 		</dict>
 	</dict>
+	<key>%@ min read</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@reading_minutes@</string>
+		<key>reading_minutes</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>one</key>
+			<string>%@ मिनट का पठन समय</string>
+			<key>other</key>
+			<string>%@ मिनट में पढ़ें</string>
+		</dict>
+	</dict>
 	<key>%@ minutes left this month</key>
 	<dict>
 		<key>NSStringLocalizedFormatKey</key>
@@ -768,6 +784,22 @@
 			<string>%@ सार्वजनिक टिप्पणी</string>
 			<key>other</key>
 			<string>%@ सार्वजनिक टिप्पणियाँ</string>
+		</dict>
+	</dict>
+	<key>%@ saves</key>
+	<dict>
+		<key>NSStringLocalizedFormatKey</key>
+		<string>%#@timeless_saves_count@</string>
+		<key>timeless_saves_count</key>
+		<dict>
+			<key>NSStringFormatSpecTypeKey</key>
+			<string>NSStringPluralRuleType</string>
+			<key>NSStringFormatValueTypeKey</key>
+			<string>@</string>
+			<key>one</key>
+			<string>%@ बार सहेजा गया</string>
+			<key>other</key>
+			<string>%@ सहेजे गए लेख</string>
 		</dict>
 	</dict>
 	<key>%@ searches</key>

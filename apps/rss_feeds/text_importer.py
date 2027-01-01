@@ -19,6 +19,7 @@ from simplejson.decoder import JSONDecodeError
 from apps.statistics.rscrapingbee import RScrapingBee
 from utils import log as logging
 from utils.feed_functions import TimeoutError, timelimit
+from utils.kasaro import KASARO_SKIP_STATUSES, fetch_kasaro, scrapingbee_origin_status
 from utils.story_functions import _normalize_image_url_for_dedup
 from utils.url_safety import UnsafeUrlError, safe_requests_get, validate_public_url
 from vendor import readability
@@ -185,6 +186,7 @@ class TextImporter:
         self.feed = feed
         self.request = request
         self.debug = debug
+        self.fetched_not_longer = False
 
     @property
     def headers(self):
@@ -308,7 +310,7 @@ class TextImporter:
             # came through here with no fallback, so readers got the summary and no images.
             # A 200 bot challenge page used to be extracted as the article text; now it is
             # recognized as a block too.
-            resp = self.fetch_blocked_page_with_scrapingbee(resp)
+            resp = self.fetch_blocked_page(resp)
             if resp is None:
                 return
         elif resp.status_code >= 400:
@@ -404,12 +406,8 @@ class TextImporter:
             original_text_doc=original_text_doc,
         )
 
-    def fetch_blocked_page_with_scrapingbee(self, blocked_response):
-        """Fetch the article page through ScrapingBee after the site blocked a direct request.
-        Mirrors PageImporter._fetch_story_with_scrapingbee (apps/rss_feeds/page_importer.py) and
-        is charged to the "original_text" source on the ScrapingBee dashboard. Returns a
-        ProxiedPage, or None when the proxy is unconfigured, the host is over its daily credit
-        cap, or the proxy fetch fails."""
+    def fetch_blocked_page(self, blocked_response):
+        """Retry a blocked article through ScrapingBee and then Kasaro, within the host cap."""
         url = self.story_url
         logging.user(
             self.request,
@@ -441,15 +439,7 @@ class TextImporter:
         try:
             response = requests.get("https://app.scrapingbee.com/api/v1", params=params, timeout=15)
             RScrapingBee.record_response("original_text", response, url=url)
-            if response.status_code == 200 and response.content:
-                if is_blocked_response(response):
-                    # The proxy reached the site but got a challenge page itself, which
-                    # nothing downstream checks again; without this it would be cached as
-                    # the article text the moment it outgrew the story summary.
-                    logging.user(
-                        self.request, "~SN~FRScrapingBee original text fetch returned a bot challenge page"
-                    )
-                    return None
+            if response.status_code == 200 and response.content and not is_blocked_response(response):
                 logging.user(
                     self.request,
                     "~SN~FGScrapingBee original text fetch succeeded: ~SB%s bytes" % len(response.content),
@@ -459,6 +449,8 @@ class TextImporter:
                     encoding=response.encoding,
                     url=self.proxied_page_url(response, url),
                 )
+            if scrapingbee_origin_status(response) in KASARO_SKIP_STATUSES:
+                return None
             logging.user(
                 self.request,
                 "~SN~FRScrapingBee original text fetch failed: status %s" % response.status_code,
@@ -469,7 +461,9 @@ class TextImporter:
                 self.request,
                 "~SN~FRScrapingBee original text fetch error: %s" % redact_proxy_error(e, api_key),
             )
-        return None
+        if blocked_response.status_code in KASARO_SKIP_STATUSES:
+            return None
+        return fetch_kasaro(url, source="original_text", feed=self.feed)
 
     def proxied_page_url(self, response, url):
         """The address the article was finally served from. ScrapingBee reports where the
@@ -511,15 +505,17 @@ class TextImporter:
             full_content_is_longer = True
 
         if content and full_content_is_longer:
+            self.fetched_not_longer = False
             if self.story and not skip_save:
                 self.story.original_text_z = zlib.compress(smart_bytes(content))
-                try:
-                    self.story.save()
-                except NotUniqueError as e:
-                    logging.user(
-                        self.request, ("~SN~FYFetched ~FGoriginal text~FY: %s" % (e)), warn_color=False
-                    )
-                    pass
+                if not getattr(self.story, "_timeless_projection", False):
+                    try:
+                        self.story.save()
+                    except NotUniqueError as e:
+                        logging.user(
+                            self.request, ("~SN~FYFetched ~FGoriginal text~FY: %s" % (e)), warn_color=False
+                        )
+                        pass
             logging.user(
                 self.request,
                 (
@@ -529,6 +525,16 @@ class TextImporter:
                 warn_color=False,
             )
         else:
+            # text_importer.py: Only mark fetched_not_longer when both the existing story
+            # content looks like a full article (>= 1500 chars, not a teaser) and the
+            # extractor returned a substantial body (>= half its length), never a short stub.
+            if (
+                content
+                and not full_content_is_longer
+                and len(original_story_content) >= 1500
+                and len(content) >= len(original_story_content) // 2
+            ):
+                self.fetched_not_longer = True
             logging.user(
                 self.request,
                 (
@@ -597,7 +603,9 @@ class TextImporter:
             return
 
         if use_mercury:
-            mercury_api_key = getattr(settings, "MERCURY_PARSER_API_KEY", "abc123")
+            mercury_api_key = getattr(settings, "MERCURY_PARSER_API_KEY", "")
+            if not mercury_api_key:
+                return
             headers["content-type"] = "application/json"
             headers["x-api-key"] = mercury_api_key
             domain = Site.objects.get_current().domain
@@ -607,11 +615,15 @@ class TextImporter:
             if settings.DOCKERBUILD:
                 domain = "haproxy"
                 protocol = "http"
-            url = f"{protocol}://{domain}/rss_feeds/original_text_fetcher?url={url}"
+            service_url = f"{protocol}://{domain}/rss_feeds/original_text_fetcher"
 
         try:
-            request_get = requests.get if use_mercury else safe_requests_get
-            r = request_get(url, headers=headers, timeout=15)
+            if use_mercury:
+                r = requests.get(
+                    service_url, params={"url": url}, headers=headers, timeout=15, allow_redirects=False
+                )
+            else:
+                r = safe_requests_get(url, headers=headers, timeout=15)
             if getattr(r, "connection", None):
                 r.connection.close()
         except (

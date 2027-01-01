@@ -59,6 +59,25 @@ scrape_configs:
       scheme: https
       tls_config:
         insecure_skip_verify: true
+    - job_name: 'briefing'
+      scrape_interval: 5m
+      static_configs:
+        - targets: ['haproxy']
+      metrics_path: /monitor/briefing
+      scheme: https
+      tls_config:
+        insecure_skip_verify: true
+    - job_name: 'revenue'
+      scrape_interval: 5m
+      static_configs:
+        - targets: ['haproxy']
+      authorization:
+        type: OAuthMetrics
+        credentials: local-oauth-metrics
+      metrics_path: /monitor/revenue
+      scheme: https
+      tls_config:
+        insecure_skip_verify: true
     - job_name: 'discover'
       static_configs:
         - targets: ['haproxy']
@@ -150,6 +169,29 @@ scrape_configs:
       static_configs:
         - targets: ['haproxy']
       metrics_path: /monitor/x-api
+      scheme: https
+      tls_config:
+        insecure_skip_verify: true
+    - job_name: 'kasaro_usage'
+      scrape_interval: 1m
+      static_configs:
+        - targets: ['haproxy']
+      authorization:
+        type: OAuthMetrics
+        credentials: local-oauth-metrics
+      metrics_path: /monitor/kasaro-usage
+      scheme: https
+      tls_config:
+        insecure_skip_verify: true
+    - job_name: 'payments'
+      scrape_interval: 2m
+      scrape_timeout: 30s
+      static_configs:
+        - targets: ['haproxy']
+      authorization:
+        type: OAuthMetrics
+        credentials: local-oauth-metrics
+      metrics_path: /monitor/payments
       scheme: https
       tls_config:
         insecure_skip_verify: true

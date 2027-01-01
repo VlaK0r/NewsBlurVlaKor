@@ -39,10 +39,15 @@ function open_text_view(excerpt) {
     const story = assets.stories.last();
     story.original_text = () => story.get('original_text');
     story.story_content = () => story.get('story_content');
+    // story_detail_view.js marks the lead image whenever the text is drawn; this article has none.
+    story.image_url = () => null;
 
     // hidden_text_refresh.test.js uses TextTabView and StoryDetailView with an in-memory article
     // in place of the browser DOM. The statistics queue replaces the first pending request.
-    const content = { html(value) { this.article = value; }, text() {}, css() {}, show() {}, animate() {} };
+    const content = {
+        html(value) { this.article = value; }, text() {}, css() {}, show() {}, animate() {},
+        off() { return this; }, removeClass() { return this; }
+    };
     const detail = views.StoryDetailView.prototype;
     views.StoryDetailView = function (options) {
         const view = Object.assign(Object.create(detail), {
