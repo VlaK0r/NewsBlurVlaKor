@@ -200,9 +200,6 @@ class DetailViewController: BaseViewController {
     }
     /// Preference keys.
     enum Key {
-        /// Style of the feed detail list layout.
-        static let style = "story_titles_style"
-        
         /// Behavior of the split controller.
         static let behavior = "split_behavior"
 
@@ -338,9 +335,9 @@ class DetailViewController: BaseViewController {
         return [.list, .magazine, .grid].contains(layout) || storyTitlesInDashboard
     }
     
-    /// Whether or not using the legacy list for non-grid layout.
+    /// Separate story titles use the table on both compact and split layouts.
     @objc var storyTitlesInLegacyTable: Bool {
-        return !storyTitlesInGridView && style != .experimental
+        return !storyTitlesInGridView
     }
     
     /// Whether or not showing the dashboard.
@@ -393,47 +390,6 @@ class DetailViewController: BaseViewController {
     private var wasCompact = false
 
     /// Preference values.
-    enum StyleValue {
-        static let standard = "standard"
-        static let experimental = "experimental"
-    }
-    
-    /// Style of the feed detail list layout.
-    enum Style {
-        /// The feed detail list uses the legacy table view.
-        case standard
-        
-        /// The feed detail list uses the SwiftUI grid view.
-        case experimental
-    }
-    
-    /// Style of the feed detail list layout.
-    var style: Style {
-        get {
-            switch UserDefaults.standard.string(forKey: Key.style) {
-                case StyleValue.experimental:
-                    return .experimental
-                default:
-                    return .standard
-            }
-        }
-        set {
-            guard newValue != style else {
-                return
-            }
-            
-            switch newValue {
-                case .experimental:
-                    UserDefaults.standard.set(StyleValue.experimental, forKey: Key.style)
-                default:
-                    UserDefaults.standard.set(StyleValue.standard, forKey: Key.style)
-            }
-            
-            updateLayout(reload: true, fetchFeeds: true)
-        }
-    }
-    
-   /// Preference values.
     enum BehaviorValue {
         static let auto = "auto"
         static let tile = "tile"
@@ -2016,6 +1972,7 @@ class DetailViewController: BaseViewController {
     @objc func resetStoryTitlesRevealOverride() {
         // DetailViewController.swift ignores a legacy layout reset queued before fullscreen took ownership of the sidebar.
         guard !isDuoFullscreenReader, !preservesExpandedFeedsReveal, !isBrowsingDuoSources else { return }
+        guard !preservesTiledListSidebar else { return }
         let size = view.bounds.size.width > 0 ? view.bounds.size : UIScreen.main.bounds.size
         guard StorySplitBehaviorDecision.shouldResetTemporarySidebarReveal(
             for: behaviorString,
@@ -3243,6 +3200,21 @@ private extension DetailViewController {
         appDelegate.feedDetailViewController.updateSidebarButton(for: splitViewController.displayMode)
     }
 
+    private var preservesTiledListSidebar: Bool {
+        guard UIDevice.current.userInterfaceIdiom == .pad, !appDelegate.isMac, !isPhoneOrCompact,
+              layout == .list, !storyTitlesInDashboard, !isTemporaryFullScreen, !isDiscoverSitesVisible,
+              let split = appDelegate.splitViewController,
+              split.displayMode == .oneBesideSecondary || split.displayMode == .twoBesideSecondary else {
+            return false
+        }
+
+        // DetailViewController.swift resolves Auto using the whole split, before Feeds takes its share of the width.
+        let size = split.view.bounds.size
+        return StorySplitBehaviorDecision.usesTiledSidebarLayout(
+            for: behaviorString, width: size.width, height: size.height, isMac: appDelegate.isMac
+        )
+    }
+
     func checkViewControllers() {
         guard isViewLoaded else {
             return
@@ -3272,7 +3244,7 @@ private extension DetailViewController {
         
         resetControllersIfCompactStateChanged()
 
-        if storyTitlesInGridView || layout != .left {
+        if (storyTitlesInGridView || layout != .left) && !preservesTiledListSidebar {
             dismissFullscreenSidebarOverlayIfNeeded(animated: false)
         }
         

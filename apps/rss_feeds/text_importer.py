@@ -10,7 +10,6 @@ from django.conf import settings
 from django.contrib.sites.models import Site
 from django.utils.encoding import smart_bytes, smart_str
 from lxml.etree import ParserError
-from mongoengine.queryset import NotUniqueError
 from OpenSSL.SSL import Error as OpenSSLError
 from pyasn1.error import PyAsn1Error
 from requests.packages.urllib3.exceptions import LocationParseError
@@ -98,6 +97,33 @@ def is_google_consent_text(text):
     return privacy_link or (accept and reject)
 
 
+def is_client_challenge_text(text):
+    """Match the entire JavaScript notice, even if the extractor kept a lead image."""
+    if not text:
+        return False
+    text = smart_str(text, errors="replace")
+    # text_importer.py: Skip the extra parse for ordinary articles, even ones about JavaScript.
+    # Markup or line breaks can separate the words in the notice.
+    if "JavaScript" not in text or "disabled" not in text or "proceed" not in text:
+        return False
+    page = BeautifulSoup(text, "lxml")
+    visible = " ".join((page.body or page).get_text(" ", strip=True).split())
+    return visible == "JavaScript is disabled in your browser. Please enable JavaScript to proceed."
+
+
+def is_cached_interstitial(url, text_z):
+    """Only decompress cached text for sites known to have stored these notices."""
+    if is_google_news_url(url):
+        return is_google_consent_text(zlib.decompress(text_z))
+    try:
+        host = urlparse(url or "").hostname
+    except ValueError:
+        return False
+    if host not in ("courrierinternational.com", "www.courrierinternational.com"):
+        return False
+    return is_client_challenge_text(zlib.decompress(text_z))
+
+
 # A site that blocks NewsBlur's servers answers an article-page request with one of these
 # statuses, or with a 200 whose body is a bot challenge instead of the article. Shared by
 # TextImporter (Text view) and PageImporter (Story view), which fall back to ScrapingBee.
@@ -144,6 +170,9 @@ def is_blocked_response(response):
     if any(marker in content_start for marker in BOT_CHALLENGE_MARKUP):
         return True
     title = PAGE_TITLE_RE.search(content_start)
+    # text_importer.py: Courrier's HTTP 200 challenge has both markers. The title alone is ambiguous.
+    if title and title.group(1).strip() == b"client challenge" and b"noscript-content" in content_start:
+        return True
     return bool(title) and is_bot_challenge_title(title.group(1))
 
 
@@ -485,6 +514,9 @@ class TextImporter:
     def process_content(
         self, content, title, url, image, skip_save=False, return_document=False, original_text_doc=None
     ):
+        # text_importer.py: A feed image can make the notice longer than the original summary.
+        if is_client_challenge_text(content):
+            return
         original_story_content = (
             self.story and self.story.story_content_z and zlib.decompress(self.story.story_content_z)
         )
@@ -507,15 +539,10 @@ class TextImporter:
         if content and full_content_is_longer:
             self.fetched_not_longer = False
             if self.story and not skip_save:
+                from apps.rss_feeds.models import save_article_cache
+
                 self.story.original_text_z = zlib.compress(smart_bytes(content))
-                if not getattr(self.story, "_timeless_projection", False):
-                    try:
-                        self.story.save()
-                    except NotUniqueError as e:
-                        logging.user(
-                            self.request, ("~SN~FYFetched ~FGoriginal text~FY: %s" % (e)), warn_color=False
-                        )
-                        pass
+                save_article_cache(self.story, "original_text_z")
             logging.user(
                 self.request,
                 (

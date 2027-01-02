@@ -70,6 +70,7 @@ from utils.story_functions import (
     strip_tags_preserve_blockquote,
     truncate_chars,
 )
+from utils.url_safety import UnsafeUrlError, safe_requests_get
 from vendor import facebook
 
 try:
@@ -2915,15 +2916,10 @@ class MSharedStory(mongo.DynamicDocument):
 
         return image_sizes
 
-    drop_cached_google_consent_text = MStory.drop_cached_google_consent_text
+    drop_cached_interstitial = MStory.drop_cached_interstitial
 
     def fetch_original_text(self, force=False, request=None, debug=False):
-        original_text_z = self.original_text_z
-        # Same consent-wall cache cleanup as MStory.fetch_original_text (forum #13827):
-        # find_story falls back to shared stories once the feed story ages out.
-        original_text_z, dropped_consent_cache = self.drop_cached_google_consent_text(
-            original_text_z, force=force, request=request
-        )
+        original_text_z, _ = self.drop_cached_interstitial(force=force, request=request)
         feed = Feed.get_by_id(self.story_feed_id)
 
         if not original_text_z or force:
@@ -3306,19 +3302,23 @@ class MSocialServices(mongo.Document):
             return
 
         user = User.objects.get(pk=self.user_id)
-        logging.user(user, "~FCFetching image for twitter: ~SB%s" % shared_story.image_urls[0])
+        logging.user(user, "~FCFetching image for Twitter")
 
         url = shared_story.image_urls[0]
-        image_filename = os.path.basename(urllib.parse.urlparse(url).path)
-        req = requests.get(url, stream=True, timeout=10)
-        filename = "/tmp/%s-%s" % (shared_story.story_hash, image_filename)
+        try:
+            response = safe_requests_get(url, stream=True, timeout=10)
+        except UnsafeUrlError:
+            return
 
-        if req.status_code == 200:
-            f = open(filename, "wb")
-            for chunk in req:
-                f.write(chunk)
-            f.close()
+        with response:
+            if response.status_code != 200:
+                return
 
+            image_filename = os.path.basename(urllib.parse.urlparse(url).path)
+            filename = "/tmp/%s-%s" % (shared_story.story_hash, image_filename)
+            with open(filename, "wb") as image_file:
+                for chunk in response:
+                    image_file.write(chunk)
             return filename
 
     def post_to_facebook(self, shared_story):
